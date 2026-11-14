@@ -1,41 +1,1043 @@
 <!DOCTYPE html>
 <html lang="es">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SKYNET BUSINESS</title>
-    <link rel="stylesheet" href="css/estilos.css">
-    <script src="js/main.js" defer></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NetSky // Protocolo de Activación Humana</title>
+  <style>
+    :root {
+      --bg-dark: #040407;
+      --cyan: #00f0ff;
+      --green: #39ff14;
+      --amber: #ffaa00;
+      --text-main: #f0f4f8;
+      --text-muted: #8a99ad;
+      --panel-bg: rgba(8, 12, 20, 0.78);
+      --border-glow: rgba(0, 240, 255, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      overflow: hidden;
+      height: 100vh;
+      width: 100vw;
+    }
+
+    #canvas-container {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+    }
+
+    /* Barra superior discreta */
+    header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 20;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 24px;
+      background: linear-gradient(to bottom, rgba(4,4,7,0.9), transparent);
+    }
+
+    .brand {
+      font-weight: 800;
+      letter-spacing: 3px;
+      font-size: 1.1rem;
+      color: var(--cyan);
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand span.dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 10px var(--green);
+      animation: pulse 2s infinite;
+    }
+
+    .top-controls {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: var(--text-main);
+      padding: 8px 14px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 1px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-ghost:hover {
+      border-color: var(--cyan);
+      color: var(--cyan);
+      background: rgba(0, 240, 255, 0.08);
+    }
+
+    .btn-help {
+      border-color: rgba(255, 170, 0, 0.45);
+      color: var(--amber);
+    }
+
+    .btn-help:hover {
+      border-color: var(--amber);
+      background: rgba(255, 170, 0, 0.12);
+      color: #fff;
+    }
+
+    /* Contenedor principal de UI */
+    main {
+      position: relative;
+      z-index: 10;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      text-align: center;
+      pointer-events: none;
+    }
+
+    .screen {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      max-width: 720px;
+      width: 100%;
+      pointer-events: auto;
+      animation: fadeUp 0.5s ease forwards;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    /* Tipografía inmersiva */
+    .z-phrase {
+      font-size: clamp(1.8rem, 4.5vw, 3.2rem);
+      font-weight: 900;
+      line-height: 1.15;
+      letter-spacing: -0.5px;
+      margin-bottom: 18px;
+      text-shadow: 0 0 25px rgba(0, 240, 255, 0.4);
+      min-height: 110px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .subtitle {
+      font-size: 1.05rem;
+      color: var(--text-muted);
+      margin-bottom: 32px;
+      max-width: 540px;
+      line-height: 1.5;
+    }
+
+    /* Botones principales */
+    .btn-primary {
+      background: var(--cyan);
+      color: #020408;
+      border: none;
+      padding: 18px 36px;
+      font-size: 1.1rem;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      border-radius: 8px;
+      cursor: pointer;
+      box-shadow: 0 0 25px rgba(0, 240, 255, 0.45);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .btn-primary:hover {
+      transform: scale(1.04);
+      box-shadow: 0 0 40px rgba(0, 240, 255, 0.75);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.98);
+    }
+
+    /* Grid de selección de movilidad */
+    .mobility-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      width: 100%;
+      margin-top: 10px;
+    }
+
+    .card-btn {
+      background: var(--panel-bg);
+      border: 1px solid var(--border-glow);
+      backdrop-filter: blur(10px);
+      padding: 24px 18px;
+      border-radius: 12px;
+      color: var(--text-main);
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.2s ease;
+    }
+
+    .card-btn:hover {
+      border-color: var(--green);
+      transform: translateY(-4px);
+      box-shadow: 0 10px 30px rgba(57, 255, 20, 0.15);
+    }
+
+    .card-btn h3 {
+      color: var(--cyan);
+      font-size: 1.05rem;
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .card-btn:hover h3 {
+      color: var(--green);
+    }
+
+    .card-btn p {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    /* Panel de Reto Activo */
+    .challenge-box {
+      background: var(--panel-bg);
+      border: 1px solid var(--border-glow);
+      backdrop-filter: blur(12px);
+      border-radius: 16px;
+      padding: 32px 28px;
+      width: 100%;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .discipline-tag {
+      display: inline-block;
+      padding: 5px 12px;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      background: rgba(57, 255, 20, 0.12);
+      color: var(--green);
+      border: 1px solid rgba(57, 255, 20, 0.35);
+      margin-bottom: 16px;
+    }
+
+    .challenge-title {
+      font-size: clamp(1.5rem, 3.5vw, 2.2rem);
+      font-weight: 800;
+      margin-bottom: 14px;
+      color: #fff;
+    }
+
+    .challenge-desc {
+      font-size: 1.1rem;
+      color: #d0dae6;
+      line-height: 1.55;
+      margin-bottom: 24px;
+    }
+
+    .timer-display {
+      font-size: 3.8rem;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      color: var(--amber);
+      text-shadow: 0 0 20px rgba(255, 170, 0, 0.45);
+      margin: 10px 0;
+    }
+
+    /* Punto de seguimiento visual (EMDR / Enfoque atencional) */
+    .focus-track {
+      width: 100%;
+      height: 36px;
+      background: rgba(255, 255, 255, 0.04);
+      border-radius: 18px;
+      position: relative;
+      margin: 18px 0 24px;
+      overflow: hidden;
+      border: 1px solid rgba(0, 240, 255, 0.2);
+    }
+
+    .focus-dot {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--cyan);
+      box-shadow: 0 0 18px var(--cyan), 0 0 35px var(--cyan);
+      position: absolute;
+      top: 5px;
+      left: 0;
+    }
+
+    .focus-label {
+      font-size: 0.75rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-top: -14px;
+      margin-bottom: 18px;
+    }
+
+    /* Botón Masivo Central (Fase 3) */
+    .mega-trigger {
+      width: 220px;
+      height: 220px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #39ff14, #00b894);
+      border: 4px solid rgba(255, 255, 255, 0.35);
+      color: #030806;
+      font-size: 1.25rem;
+      font-weight: 900;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      cursor: pointer;
+      box-shadow: 0 0 45px rgba(57, 255, 20, 0.45);
+      transition: transform 0.15s ease, box-shadow 0.2s ease;
+      margin: 16px 0 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .mega-trigger:hover {
+      transform: scale(1.06);
+      box-shadow: 0 0 70px rgba(57, 255, 20, 0.8);
+    }
+
+    .stats-bar {
+      display: flex;
+      gap: 24px;
+      justify-content: center;
+      margin-top: 12px;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    .stats-bar strong {
+      color: var(--cyan);
+      font-size: 1.1rem;
+    }
+
+    /* Modal de Líneas de Ayuda */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 4, 8, 0.88);
+      backdrop-filter: blur(8px);
+      z-index: 50;
+      display: none;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: #0b101b;
+      border: 1px solid var(--amber);
+      border-radius: 14px;
+      max-width: 500px;
+      width: 100%;
+      padding: 28px;
+      text-align: left;
+    }
+
+    .modal-card h2 {
+      color: var(--amber);
+      margin-bottom: 12px;
+      font-size: 1.3rem;
+    }
+
+    .modal-card p {
+      color: #cfd8e3;
+      font-size: 0.95rem;
+      line-height: 1.5;
+      margin-bottom: 16px;
+    }
+
+    .helpline-list {
+      list-style: none;
+      margin-bottom: 20px;
+    }
+
+    .helpline-list li {
+      padding: 10px 12px;
+      background: rgba(255, 255, 255, 0.04);
+      border-radius: 8px;
+      margin-bottom: 8px;
+      font-size: 0.95rem;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .helpline-list strong {
+      color: var(--cyan);
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.8); }
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(18px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+  </style>
 </head>
-
 <body>
-    <header class="top-header">
-        <div class="logo">
-            SKYNET<span>COMPANY</span>
+
+  <!-- Escena 3D -->
+  <div id="canvas-container"></div>
+
+  <!-- Barra Superior -->
+  <header>
+    <div class="brand">
+      <span class="dot"></span>
+      NETSKY // CORE
+    </div>
+    <div class="top-controls">
+      <button id="btn-mute" class="btn-ghost" title="Activar o silenciar voz y pulso sonoro">🔊 VOZ: ON</button>
+      <button id="btn-open-help" class="btn-ghost btn-help">HABLAR CON ALGUIEN</button>
+    </div>
+  </header>
+
+  <!-- Pantallas Interactivas -->
+  <main>
+    <!-- PANTALLA 0: Arranque Inmersivo (Habilita Audio + Voz) -->
+    <section id="screen-boot" class="screen active">
+      <div class="z-phrase" style="color: var(--cyan);">SISTEMA NETSKY EN LÍNEA</div>
+      <p class="subtitle">
+        Protocolo de interrupción neuronal y activación humana. Sin sermones. Sin vueltas. 60 segundos para cambiar tu química.
+      </p>
+      <button id="btn-start-protocol" class="btn-primary">INICIAR PROTOCOLO</button>
+    </section>
+
+    <!-- PANTALLA 1: Secuencia Introductoria + Selector de Movilidad -->
+    <section id="screen-intro" class="screen">
+      <div id="intro-phrase" class="z-phrase">FRENA LA CABEZA.</div>
+      <p id="intro-sub" class="subtitle">Elige tu estado físico actual para calibrar el primer impacto:</p>
+
+      <div id="mobility-options" class="mobility-grid" style="opacity: 0; transition: opacity 0.6s ease;">
+        <button class="card-btn" data-mobility="full">
+          <h3>⚡ Movilidad Total</h3>
+          <p>Flexiones, sentadillas explosivas, saltos y activación de cuerpo completo.</p>
+        </button>
+        <button class="card-btn" data-mobility="upper">
+          <h3>🦾 Tren Superior / Silla</h3>
+          <p>Flexiones inclinadas, golpes al aire, tensión isométrica y enfoque mental.</p>
+        </button>
+        <button class="card-btn" data-mobility="minimal">
+          <h3>🫁 Energía Mínima / Piso</h3>
+          <p>Respiración de fuego, contracción muscular máxima y juegos de enfoque visual.</p>
+        </button>
+      </div>
+    </section>
+
+    <!-- PANTALLA 2: Reto Activo (Temporizador + Punto de Enfoque) -->
+    <section id="screen-challenge" class="screen">
+      <div class="challenge-box">
+        <span id="ch-discipline" class="discipline-tag">FISIOLOGÍA</span>
+        <h2 id="ch-title" class="challenge-title">SENTADILLAS EXPLOSIVAS</h2>
+        <p id="ch-desc" class="challenge-desc">Baja rápido, sube con fuerza. No pienses, solo cuenta repeticiones hasta que suene la señal.</p>
+
+        <div id="ch-timer" class="timer-display">45</div>
+
+        <!-- Punto guía visual para ocupar la atención -->
+        <div class="focus-track">
+          <div id="focus-dot" class="focus-dot"></div>
         </div>
+        <div class="focus-label">SIGUE EL PUNTO CON LA MIRADA MIENTRAS EJECUTAS</div>
 
-        <nav class="nav-links" aria-label="Navegación principal">
-            <a href="#">Inicio</a>
-            <a href="#">Servicios</a>
-            <a href="#">Contacto</a>
-            <a href="#">Login</a>
-        </nav>
-    </header>
+        <div style="display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;">
+          <button id="btn-complete-now" class="btn-primary" style="background: var(--green);">¡LO COMPLETÉ!</button>
+          <button id="btn-skip-challenge" class="btn-ghost">CAMBIAR RETO</button>
+        </div>
+      </div>
+    </section>
 
-    <main>
-        <header class="hero">
-            <div class="hero-content">
-                <p class="eyebrow">ecommerce</p>
-                <h1>TIENDA VIRTUAL</h1>
-                <button class="botonAlerta" type="button">INGRESAR</button>
-            </div>
-        </header>
-    </main>
+    <!-- PANTALLA 3: Motor Principal ("La Máquina de Dopamina Sana") -->
+    <section id="screen-hub" class="screen">
+      <div class="z-phrase" id="hub-feedback" style="min-height: 70px; font-size: 2rem; color: var(--green);">
+        ¡CIRCUITO INTERRUMPIDO!
+      </div>
+      <p class="subtitle" style="margin-bottom: 10px;">
+        Tu cerebro acaba de recibir una descarga de dopamina y noradrenalina. Mantén la inercia.
+      </p>
 
-    <footer>
-        <p>© 2026 SKYNET ROBOTS. Todos los derechos reservados.</p>
-    </footer>
+      <button id="btn-random-challenge" class="mega-trigger">
+        <span>OTRO RETO</span>
+        <span style="font-size: 0.75rem; font-weight: 700; opacity: 0.8;">ALEATORIO</span>
+      </button>
+
+      <div class="stats-bar">
+        <div>RETOS SUPERADOS: <strong id="stat-count">1</strong></div>
+        <div>MODO: <strong id="stat-mode">TOTAL</strong></div>
+        <div><button id="btn-change-mode" class="btn-ghost" style="padding: 4px 10px; font-size: 0.75rem;">CAMBIAR MODO</button></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal Discreto de Ayuda Humana -->
+  <div id="help-modal" class="modal-backdrop">
+    <div class="modal-card">
+      <h2>CONEXIÓN HUMANA DIRECTA</h2>
+      <p>
+        A veces la mejor jugada es hablar con alguien real. Estas líneas son gratuitas, confidenciales y atienden las 24 horas:
+      </p>
+      <ul class="helpline-list">
+        <li><span>🇦🇷 Argentina (Asistencia al Suicida)</span> <strong>135 / (011) 5275-1135</strong></li>
+        <li><span>🇺🇸 Estados Unidos / Canadá</span> <strong>988</strong></li>
+        <li><span>🇪🇸 España (Línea de Atención)</span> <strong>024</strong></li>
+        <li><span>🇲🇽 México (Línea de la Vida)</span> <strong>800 911 2000</strong></li>
+        <li><span>🌍 Internacional (Directorio Global)</span> <strong>findahelpline.com</strong></li>
+      </ul>
+      <button id="btn-close-help" class="btn-primary" style="width: 100%; padding: 12px;">VOLVER A NETSKY</button>
+    </div>
+  </div>
+
+  <!-- Three.js vía CDN -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.160.0/build/three.module.js"
+      }
+    }
+  </script>
+
+  <script type="module">
+    import * as THREE from 'three';
+
+    // ==========================================
+    // 1. BASE DE DATOS EXTENSIBLE DE EJERCICIOS
+    // ==========================================
+    // Puedes añadir cientos de ejercicios aquí siguiendo la misma estructura.
+    // mobility: 'full' | 'upper' | 'minimal'
+    const EXERCISES_DB = [
+      // FISIOLOGÍA Y ACTIVACIÓN SOMÁTICA
+      {
+        discipline: "Fisiología Somática",
+        mobility: ["full"],
+        duration: 45,
+        title: "SENTADILLAS EXPLOSIVAS",
+        desc: "Pies al ancho de hombros. Baja controlando y sube con máxima velocidad. Haz todas las que puedas en 45 segundos."
+      },
+      {
+        discipline: "Fisiología Somática",
+        mobility: ["full", "upper"],
+        duration: 45,
+        title: "FLEXIONES AL FALLO CONTROLADO",
+        desc: "En el piso o apoyado contra una pared/mesa. Pecho abajo, empuja fuerte. Que los brazos quemen para apagar el ruido mental."
+      },
+      {
+        discipline: "Fisiología Somática",
+        mobility: ["full", "upper", "minimal"],
+        duration: 30,
+        title: "TENSIÓN ISOMÉTRICA TOTAL",
+        desc: "Aprieta todos los músculos de tu cuerpo al mismo tiempo (puños, brazos, abdomen, piernas) al 90% de fuerza durante 30 segundos sin soltar."
+      },
+      {
+        discipline: "Fisiología Somática",
+        mobility: ["full", "upper"],
+        duration: 40,
+        title: "SHADOW BOXING VELOZ",
+        desc: "Lanza golpes rectos al aire lo más rápido que puedas. Uno-dos constante. Sigue el punto cian con la vista mientras golpeas."
+      },
+
+      // CONTROL AUTONÓMICO Y RESPIRACIÓN
+      {
+        discipline: "Control Autonómico",
+        mobility: ["full", "upper", "minimal"],
+        duration: 45,
+        title: "SUSPIRO FISIOLÓGICO (STANFORD)",
+        desc: "Inhala profundo por la nariz, haz una segunda inhalación corta encima para llenar los pulmones al 100%, y exhala lento por la boca. Repite."
+      },
+      {
+        discipline: "Control Autonómico",
+        mobility: ["full", "upper", "minimal"],
+        duration: 40,
+        title: "RESPIRACIÓN DE FUEGO (KAPALABHATI)",
+        desc: "Exhalaciones cortas y potentes por la nariz bombeando el abdomen hacia adentro cada segundo. Oxigena el cerebro de golpe."
+      },
+      {
+        discipline: "Control Autonómico",
+        mobility: ["full", "upper", "minimal"],
+        duration: 35,
+        title: "APNEA DE REINICIO",
+        desc: "Inhala profundo, suelta todo el aire y aguanta sin respirar mirando el punto en movimiento hasta que termine el reloj."
+      },
+
+      // NEUROCIENCIA VISUAL Y ATENCIONAL
+      {
+        discipline: "Neurociencia Visual",
+        mobility: ["full", "upper", "minimal"],
+        duration: 30,
+        title: "DESACTIVACIÓN DE AMÍGDALA (EMDR)",
+        desc: "Mantén la cabeza quieta y sigue únicamente con tus ojos el punto cian de izquierda a derecha sin perderlo ni un segundo."
+      },
+      {
+        discipline: "Neurociencia Visual",
+        mobility: ["full", "upper", "minimal"],
+        duration: 30,
+        title: "VISIÓN PANORÁMICA",
+        desc: "Fija la vista en el centro de la pantalla pero expande tu atención a las esquinas de la habitación sin mover los ojos."
+      },
+      {
+        discipline: "Neurociencia Visual",
+        mobility: ["full", "upper", "minimal"],
+        duration: 35,
+        title: "CONTEO INVERSO DE ALTO ESTRÉS",
+        desc: "En voz alta, resta de 7 en 7 empezando desde 300 (300, 293, 286...) lo más rápido posible mientras sigues el punto."
+      },
+
+      // PSICOLOGÍA CONDUCTUAL Y MICRO-ACCIONES
+      {
+        discipline: "Micro-Acción Conductual",
+        mobility: ["full", "upper", "minimal"],
+        duration: 45,
+        title: "CHOQUE TÉRMICO INMEDIATO",
+        desc: "Si tienes agua fría cerca, mójate la cara y las muñecas ahora mismo. Activa el reflejo de inmersión mamífero y baja las pulsaciones."
+      },
+      {
+        discipline: "Micro-Acción Conductual",
+        mobility: ["full", "upper"],
+        duration: 45,
+        title: "CAMBIO DE TERRITORIO",
+        desc: "Levántate, cambia de habitación o abre una ventana de par en par. Cambia el aire y la luz que entra a tus ojos."
+      },
+      {
+        discipline: "Micro-Acción Conductual",
+        mobility: ["full", "upper", "minimal"],
+        duration: 30,
+        title: "POSTURA DE EXPANSIÓN",
+        desc: "Espalda recta, hombros atrás, mentón arriba y brazos abiertos ocupando espacio. Mantén la postura mientras respiras hondo."
+      },
+
+      // ESTOICISMO PRÁCTICO Y REENCUADRE
+      {
+        discipline: "Estoicismo Aplicado",
+        mobility: ["full", "upper", "minimal"],
+        duration: 30,
+        title: "CORTE DE RUMIA",
+        desc: "Di en voz alta: 'Este pensamiento es solo electricidad en mi cerebro, no una orden'. Respira profundo 3 veces."
+      },
+      {
+        discipline: "Estoicismo Aplicado",
+        mobility: ["full", "upper", "minimal"],
+        duration: 35,
+        title: "ENFOQUE DE TRINCHERA",
+        desc: "Olvida el año que viene y olvida mañana. Tu única misión en el universo ahora mismo es terminar estos 35 segundos."
+      }
+    ];
+
+    // ==========================================
+    // 2. MOTOR DE AUDIO GENERATIVO + VOZ (TTS)
+    // ==========================================
+    class SoundEngine {
+      constructor() {
+        this.ctx = null;
+        this.muted = false;
+        this.pulseInterval = null;
+        this.bpm = 75;
+      }
+
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          this.ctx = new AudioCtx();
+        }
+        if (this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      }
+
+      speak(text) {
+        if (this.muted || !('speechSynthesis' in window)) return;
+        window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = 'es-ES';
+        utterance.rate = 1.08;
+        utterance.pitch = 0.85; // Tono firme estilo IA protectora
+        window.speechSynthesis.speak(utterance);
+      }
+
+      playPulse(freq = 110, duration = 0.12) {
+        if (this.muted || !this.ctx) return;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(40, this.ctx.currentTime + duration);
+
+        gain.gain.setValueAtTime(0.18, this.ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + duration);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start();
+        osc.stop(this.ctx.currentTime + duration);
+      }
+
+      startHeartbeat(bpm = 80) {
+        this.stopHeartbeat();
+        this.bpm = bpm;
+        const intervalMs = (60 / this.bpm) * 1000;
+        this.pulseInterval = setInterval(() => {
+          this.playPulse(this.bpm > 100 ? 150 : 105, 0.14);
+        }, intervalMs);
+      }
+
+      stopHeartbeat() {
+        if (this.pulseInterval) {
+          clearInterval(this.pulseInterval);
+          this.pulseInterval = null;
+        }
+      }
+
+      playSuccessChord() {
+        if (this.muted || !this.ctx) return;
+        [261.63, 329.63, 392.00, 523.25].forEach((freq, idx) => {
+          setTimeout(() => this.playPulse(freq, 0.35), idx * 70);
+        });
+      }
+    }
+
+    const audio = new SoundEngine();
+
+    // ==========================================
+    // 3. ESCENA 3D EN THREE.JS (ROBOT + TÚNEL)
+    // ==========================================
+    const container = document.getElementById('canvas-container');
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0x040407, 0.035);
+
+    const camera = new THREE.PerspectiveCamera(70, window.innerWidth / window.innerHeight, 0.1, 1000);
+    camera.position.z = 12;
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    container.appendChild(renderer.domElement);
+
+    // Entidad Robótica Central (Núcleo + Anillos + Visor)
+    const robotGroup = new THREE.Group();
+    scene.add(robotGroup);
+
+    const coreGeo = new THREE.IcosahedronGeometry(2.2, 1);
+    const coreMat = new THREE.MeshBasicMaterial({
+      color: 0x00f0ff,
+      wireframe: true,
+      transparent: true,
+      opacity: 0.75
+    });
+    const robotCore = new THREE.Mesh(coreGeo, coreMat);
+    robotGroup.add(robotCore);
+
+    const innerGeo = new THREE.OctahedronGeometry(1.3, 0);
+    const innerMat = new THREE.MeshBasicMaterial({
+      color: 0x39ff14,
+      wireframe: true
+    });
+    const robotInner = new THREE.Mesh(innerGeo, innerMat);
+    robotGroup.add(robotInner);
+
+    // Anillos orbitales del guía
+    const ring1 = new THREE.Mesh(
+      new THREE.TorusGeometry(3.2, 0.04, 16, 100),
+      new THREE.MeshBasicMaterial({ color: 0x00f0ff, transparent: true, opacity: 0.5 })
+    );
+    const ring2 = new THREE.Mesh(
+      new THREE.TorusGeometry(3.8, 0.03, 16, 100),
+      new THREE.MeshBasicMaterial({ color: 0xffaa00, transparent: true, opacity: 0.4 })
+    );
+    ring2.rotation.x = Math.PI / 3;
+    robotGroup.add(ring1, ring2);
+
+    // Túnel de Partículas Flúo sobre Fondo Negro
+    const particleCount = 1400;
+    const positions = new Float32Array(particleCount * 3);
+    const colors = new Float32Array(particleCount * 3);
+
+    const palette = [
+      new THREE.Color(0x00f0ff), // Cian
+      new THREE.Color(0x39ff14), // Verde neón
+      new THREE.Color(0xffaa00)  // Ámbar
+    ];
+
+    for (let i = 0; i < particleCount; i++) {
+      const radius = 5 + Math.random() * 18;
+      const theta = Math.random() * Math.PI * 2;
+      positions[i * 3] = Math.cos(theta) * radius;
+      positions[i * 3 + 1] = Math.sin(theta) * radius;
+      positions[i * 3 + 2] = (Math.random() - 0.5) * 90;
+
+      const c = palette[Math.floor(Math.random() * palette.length)];
+      colors[i * 3] = c.r;
+      colors[i * 3 + 1] = c.g;
+      colors[i * 3 + 2] = c.b;
+    }
+
+    const particlesGeo = new THREE.BufferGeometry();
+    particlesGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+    particlesGeo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+
+    const particlesMat = new THREE.PointsMaterial({
+      size: 0.16,
+      vertexColors: true,
+      transparent: true,
+      opacity: 0.85
+    });
+
+    const particleTunnel = new THREE.Points(particlesGeo, particlesMat);
+    scene.add(particleTunnel);
+
+    // Variables de estado visual
+    let tunnelSpeed = 0.12;
+    let targetRobotZ = 0;
+    let mouseX = 0;
+    let mouseY = 0;
+
+    window.addEventListener('mousemove', (e) => {
+      mouseX = (e.clientX / window.innerWidth) * 2 - 1;
+      mouseY = -(e.clientY / window.innerHeight) * 2 + 1;
+    });
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    // Bucle de animación 3D
+    const clock = new THREE.Clock();
+    function animate() {
+      requestAnimationFrame(animate);
+      const t = clock.getElapsedTime();
+
+      // Respiración del robot guía (expansión / contracción suave)
+      const breath = 1 + Math.sin(t * 2.2) * 0.08;
+      robotCore.scale.set(breath, breath, breath);
+      robotInner.rotation.y = -t * 0.8;
+      robotInner.rotation.x = t * 0.5;
+
+      ring1.rotation.z = t * 0.4;
+      ring1.rotation.y = Math.sin(t * 0.5) * 0.5;
+      ring2.rotation.y = -t * 0.35;
+
+      // El robot sigue sutilmente al cursor y se acerca/aleja según la fase
+      robotGroup.position.z += (targetRobotZ - robotGroup.position.z) * 0.05;
+      robotGroup.rotation.y += (mouseX * 0.45 - robotGroup.rotation.y) * 0.05;
+      robotGroup.rotation.x += (-mouseY * 0.35 - robotGroup.rotation.x) * 0.05;
+
+      // Avance del túnel de partículas
+      const posAttr = particlesGeo.attributes.position;
+      for (let i = 0; i < particleCount; i++) {
+        let z = posAttr.getZ(i);
+        z += tunnelSpeed;
+        if (z > 15) z = -75;
+        posAttr.setZ(i, z);
+      }
+      posAttr.needsUpdate = true;
+
+      renderer.render(scene, camera);
+    }
+    animate();
+
+    // ==========================================
+    // 4. LÓGICA DE NAVEGACIÓN Y RETOS
+    // ==========================================
+    let userMobility = 'full';
+    let completedCount = parseInt(localStorage.getItem('netsky_completed') || '0', 10);
+    let timerInterval = null;
+    let dotAnimId = null;
+
+    const screens = {
+      boot: document.getElementById('screen-boot'),
+      intro: document.getElementById('screen-intro'),
+      challenge: document.getElementById('screen-challenge'),
+      hub: document.getElementById('screen-hub')
+    };
+
+    function showScreen(name) {
+      Object.values(screens).forEach(s => s.classList.remove('active'));
+      screens[name].classList.add('active');
+    }
+
+    // Secuencia de Intro (Acercamiento del robot + Frases + Voz)
+    document.getElementById('btn-start-protocol').addEventListener('click', () => {
+      audio.init();
+      audio.startHeartbeat(78);
+      showScreen('intro');
+
+      // El robot se acerca y luego retrocede dejando espacio
+      targetRobotZ = 4.5;
+      tunnelSpeed = 0.25;
+
+      const phraseEl = document.getElementById('intro-phrase');
+      const optionsEl = document.getElementById('mobility-options');
+
+      phraseEl.textContent = "FRENA LA CABEZA. AHORA MANDA EL CUERPO.";
+      audio.speak("Frena la cabeza. Ahora manda el cuerpo.");
+
+      setTimeout(() => {
+        targetRobotZ = -1.5; // El robot se repliega suavemente
+        phraseEl.textContent = "VAMOS A CAMBIAR TU QUÍMICA EN 45 SEGUNDOS.";
+        audio.speak("No importa qué te trajo hasta acá. Vamos a cambiar tu química en 45 segundos. Elige tu estado físico.");
+        optionsEl.style.opacity = '1';
+      }, 3200);
+    });
+
+    // Selección de movilidad
+    document.querySelectorAll('.card-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        userMobility = btn.getAttribute('data-mobility');
+        launchRandomChallenge();
+      });
+    });
+
+    // Lanzar reto aleatorio filtrado por movilidad
+    function launchRandomChallenge() {
+      const pool = EXERCISES_DB.filter(ex => ex.mobility.includes(userMobility));
+      const challenge = pool[Math.floor(Math.random() * pool.length)];
+
+      document.getElementById('ch-discipline').textContent = challenge.discipline;
+      document.getElementById('ch-title').textContent = challenge.title;
+      document.getElementById('ch-desc').textContent = challenge.desc;
+
+      showScreen('challenge');
+
+      // Acelerar pulso sonoro y túnel 3D
+      tunnelSpeed = 0.65;
+      targetRobotZ = -3;
+      coreMat.color.setHex(0x39ff14);
+      audio.startHeartbeat(112);
+      audio.speak(`${challenge.title}. ${challenge.desc} Empieza ahora.`);
+
+      startChallengeTimer(challenge.duration);
+      startFocusDot();
+    }
+
+    function startChallengeTimer(seconds) {
+      clearInterval(timerInterval);
+      let remaining = seconds;
+      const timerEl = document.getElementById('ch-timer');
+      timerEl.textContent = remaining;
+
+      timerInterval = setInterval(() => {
+        remaining--;
+        timerEl.textContent = remaining;
+        if (remaining <= 5 && remaining > 0) {
+          audio.playPulse(440, 0.1);
+        }
+        if (remaining <= 0) {
+          finishChallenge();
+        }
+      }, 1000);
+    }
+
+    // Movimiento continuo del punto visual (captura atención ocular)
+    function startFocusDot() {
+      cancelAnimationFrame(dotAnimId);
+      const dot = document.getElementById('focus-dot');
+      const track = dot.parentElement;
+      let start = performance.now();
+
+      function moveDot(now) {
+        const elapsed = (now - start) / 1000;
+        const maxTravel = track.clientWidth - dot.clientWidth;
+        const pos = ((Math.sin(elapsed * 2.6) + 1) / 2) * maxTravel;
+        dot.style.transform = `translateX(${pos}px)`;
+        dotAnimId = requestAnimationFrame(moveDot);
+      }
+      dotAnimId = requestAnimationFrame(moveDot);
+    }
+
+    function finishChallenge() {
+      clearInterval(timerInterval);
+      cancelAnimationFrame(dotAnimId);
+
+      completedCount++;
+      localStorage.setItem('netsky_completed', completedCount.toString());
+
+      document.getElementById('stat-count').textContent = completedCount;
+      const modeNames = { full: 'TOTAL', upper: 'TREN SUPERIOR', minimal: 'ENERGÍA MÍNIMA' };
+      document.getElementById('stat-mode').textContent = modeNames[userMobility];
+
+      tunnelSpeed = 0.18;
+      targetRobotZ = 0;
+      coreMat.color.setHex(0x00f0ff);
+      audio.startHeartbeat(85);
+      audio.playSuccessChord();
+      audio.speak("Reto superado. Acabas de cortar el bucle. Pulsa el botón verde si quieres otra descarga.");
+
+      showScreen('hub');
+    }
+
+    // Botones de control de reto y hub
+    document.getElementById('btn-complete-now').addEventListener('click', finishChallenge);
+    document.getElementById('btn-skip-challenge').addEventListener('click', launchRandomChallenge);
+    document.getElementById('btn-random-challenge').addEventListener('click', launchRandomChallenge);
+    document.getElementById('btn-change-mode').addEventListener('click', () => {
+      showScreen('intro');
+    });
+
+    // Control de silencio
+    const btnMute = document.getElementById('btn-mute');
+    btnMute.addEventListener('click', () => {
+      audio.muted = !audio.muted;
+      if (audio.muted) {
+        window.speechSynthesis.cancel();
+        btnMute.textContent = '🔇 VOZ: OFF';
+      } else {
+        btnMute.textContent = '🔊 VOZ: ON';
+      }
+    });
+
+    // Modal de ayuda humana
+    const helpModal = document.getElementById('help-modal');
+    document.getElementById('btn-open-help').addEventListener('click', () => {
+      helpModal.classList.add('open');
+    });
+    document.getElementById('btn-close-help').addEventListener('click', () => {
+      helpModal.classList.remove('open');
+    });
+  </script>
 </body>
-
 </html>
