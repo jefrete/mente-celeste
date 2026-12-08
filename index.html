@@ -1,1043 +1,726 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>NetSky // Protocolo de Activación Humana</title>
-  <style>
-    :root {
-      --bg-dark: #040407;
-      --cyan: #00f0ff;
-      --green: #39ff14;
-      --amber: #ffaa00;
-      --text-main: #f0f4f8;
-      --text-muted: #8a99ad;
-      --panel-bg: rgba(8, 12, 20, 0.78);
-      --border-glow: rgba(0, 240, 255, 0.35);
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      user-select: none;
-    }
-
-    body {
-      background-color: var(--bg-dark);
-      color: var(--text-main);
-      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-      overflow: hidden;
-      height: 100vh;
-      width: 100vw;
-    }
-
-    #canvas-container {
-      position: fixed;
-      inset: 0;
-      z-index: 1;
-    }
-
-    /* Barra superior discreta */
-    header {
-      position: fixed;
-      top: 0;
-      left: 0;
-      right: 0;
-      z-index: 20;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 14px 24px;
-      background: linear-gradient(to bottom, rgba(4,4,7,0.9), transparent);
-    }
-
-    .brand {
-      font-weight: 800;
-      letter-spacing: 3px;
-      font-size: 1.1rem;
-      color: var(--cyan);
-      text-transform: uppercase;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .brand span.dot {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      background: var(--green);
-      box-shadow: 0 0 10px var(--green);
-      animation: pulse 2s infinite;
-    }
-
-    .top-controls {
-      display: flex;
-      gap: 12px;
-      align-items: center;
-    }
-
-    .btn-ghost {
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      color: var(--text-main);
-      padding: 8px 14px;
-      border-radius: 6px;
-      font-size: 0.8rem;
-      font-weight: 600;
-      letter-spacing: 1px;
-      cursor: pointer;
-      transition: all 0.2s ease;
-    }
-
-    .btn-ghost:hover {
-      border-color: var(--cyan);
-      color: var(--cyan);
-      background: rgba(0, 240, 255, 0.08);
-    }
-
-    .btn-help {
-      border-color: rgba(255, 170, 0, 0.45);
-      color: var(--amber);
-    }
-
-    .btn-help:hover {
-      border-color: var(--amber);
-      background: rgba(255, 170, 0, 0.12);
-      color: #fff;
-    }
-
-    /* Contenedor principal de UI */
-    main {
-      position: relative;
-      z-index: 10;
-      height: 100vh;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-      padding: 20px;
-      text-align: center;
-      pointer-events: none;
-    }
-
-    .screen {
-      display: none;
-      flex-direction: column;
-      align-items: center;
-      max-width: 720px;
-      width: 100%;
-      pointer-events: auto;
-      animation: fadeUp 0.5s ease forwards;
-    }
-
-    .screen.active {
-      display: flex;
-    }
-
-    /* Tipografía inmersiva */
-    .z-phrase {
-      font-size: clamp(1.8rem, 4.5vw, 3.2rem);
-      font-weight: 900;
-      line-height: 1.15;
-      letter-spacing: -0.5px;
-      margin-bottom: 18px;
-      text-shadow: 0 0 25px rgba(0, 240, 255, 0.4);
-      min-height: 110px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .subtitle {
-      font-size: 1.05rem;
-      color: var(--text-muted);
-      margin-bottom: 32px;
-      max-width: 540px;
-      line-height: 1.5;
-    }
-
-    /* Botones principales */
-    .btn-primary {
-      background: var(--cyan);
-      color: #020408;
-      border: none;
-      padding: 18px 36px;
-      font-size: 1.1rem;
-      font-weight: 800;
-      letter-spacing: 1.5px;
-      text-transform: uppercase;
-      border-radius: 8px;
-      cursor: pointer;
-      box-shadow: 0 0 25px rgba(0, 240, 255, 0.45);
-      transition: transform 0.15s ease, box-shadow 0.15s ease;
-    }
-
-    .btn-primary:hover {
-      transform: scale(1.04);
-      box-shadow: 0 0 40px rgba(0, 240, 255, 0.75);
-    }
-
-    .btn-primary:active {
-      transform: scale(0.98);
-    }
-
-    /* Grid de selección de movilidad */
-    .mobility-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-      gap: 16px;
-      width: 100%;
-      margin-top: 10px;
-    }
-
-    .card-btn {
-      background: var(--panel-bg);
-      border: 1px solid var(--border-glow);
-      backdrop-filter: blur(10px);
-      padding: 24px 18px;
-      border-radius: 12px;
-      color: var(--text-main);
-      cursor: pointer;
-      text-align: left;
-      transition: all 0.2s ease;
-    }
-
-    .card-btn:hover {
-      border-color: var(--green);
-      transform: translateY(-4px);
-      box-shadow: 0 10px 30px rgba(57, 255, 20, 0.15);
-    }
-
-    .card-btn h3 {
-      color: var(--cyan);
-      font-size: 1.05rem;
-      margin-bottom: 8px;
-      text-transform: uppercase;
-      letter-spacing: 1px;
-    }
-
-    .card-btn:hover h3 {
-      color: var(--green);
-    }
-
-    .card-btn p {
-      font-size: 0.9rem;
-      color: var(--text-muted);
-      line-height: 1.4;
-    }
-
-    /* Panel de Reto Activo */
-    .challenge-box {
-      background: var(--panel-bg);
-      border: 1px solid var(--border-glow);
-      backdrop-filter: blur(12px);
-      border-radius: 16px;
-      padding: 32px 28px;
-      width: 100%;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
-      position: relative;
-      overflow: hidden;
-    }
-
-    .discipline-tag {
-      display: inline-block;
-      padding: 5px 12px;
-      border-radius: 20px;
-      font-size: 0.75rem;
-      font-weight: 700;
-      letter-spacing: 1.5px;
-      text-transform: uppercase;
-      background: rgba(57, 255, 20, 0.12);
-      color: var(--green);
-      border: 1px solid rgba(57, 255, 20, 0.35);
-      margin-bottom: 16px;
-    }
-
-    .challenge-title {
-      font-size: clamp(1.5rem, 3.5vw, 2.2rem);
-      font-weight: 800;
-      margin-bottom: 14px;
-      color: #fff;
-    }
-
-    .challenge-desc {
-      font-size: 1.1rem;
-      color: #d0dae6;
-      line-height: 1.55;
-      margin-bottom: 24px;
-    }
-
-    .timer-display {
-      font-size: 3.8rem;
-      font-weight: 900;
-      font-variant-numeric: tabular-nums;
-      color: var(--amber);
-      text-shadow: 0 0 20px rgba(255, 170, 0, 0.45);
-      margin: 10px 0;
-    }
-
-    /* Punto de seguimiento visual (EMDR / Enfoque atencional) */
-    .focus-track {
-      width: 100%;
-      height: 36px;
-      background: rgba(255, 255, 255, 0.04);
-      border-radius: 18px;
-      position: relative;
-      margin: 18px 0 24px;
-      overflow: hidden;
-      border: 1px solid rgba(0, 240, 255, 0.2);
-    }
-
-    .focus-dot {
-      width: 24px;
-      height: 24px;
-      border-radius: 50%;
-      background: var(--cyan);
-      box-shadow: 0 0 18px var(--cyan), 0 0 35px var(--cyan);
-      position: absolute;
-      top: 5px;
-      left: 0;
-    }
-
-    .focus-label {
-      font-size: 0.75rem;
-      letter-spacing: 2px;
-      text-transform: uppercase;
-      color: var(--text-muted);
-      margin-top: -14px;
-      margin-bottom: 18px;
-    }
-
-    /* Botón Masivo Central (Fase 3) */
-    .mega-trigger {
-      width: 220px;
-      height: 220px;
-      border-radius: 50%;
-      background: radial-gradient(circle at 30% 30%, #39ff14, #00b894);
-      border: 4px solid rgba(255, 255, 255, 0.35);
-      color: #030806;
-      font-size: 1.25rem;
-      font-weight: 900;
-      letter-spacing: 1px;
-      text-transform: uppercase;
-      cursor: pointer;
-      box-shadow: 0 0 45px rgba(57, 255, 20, 0.45);
-      transition: transform 0.15s ease, box-shadow 0.2s ease;
-      margin: 16px 0 24px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-    }
-
-    .mega-trigger:hover {
-      transform: scale(1.06);
-      box-shadow: 0 0 70px rgba(57, 255, 20, 0.8);
-    }
-
-    .stats-bar {
-      display: flex;
-      gap: 24px;
-      justify-content: center;
-      margin-top: 12px;
-      font-size: 0.9rem;
-      color: var(--text-muted);
-    }
-
-    .stats-bar strong {
-      color: var(--cyan);
-      font-size: 1.1rem;
-    }
-
-    /* Modal de Líneas de Ayuda */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(2, 4, 8, 0.88);
-      backdrop-filter: blur(8px);
-      z-index: 50;
-      display: none;
-      justify-content: center;
-      align-items: center;
-      padding: 20px;
-    }
-
-    .modal-backdrop.open {
-      display: flex;
-    }
-
-    .modal-card {
-      background: #0b101b;
-      border: 1px solid var(--amber);
-      border-radius: 14px;
-      max-width: 500px;
-      width: 100%;
-      padding: 28px;
-      text-align: left;
-    }
-
-    .modal-card h2 {
-      color: var(--amber);
-      margin-bottom: 12px;
-      font-size: 1.3rem;
-    }
-
-    .modal-card p {
-      color: #cfd8e3;
-      font-size: 0.95rem;
-      line-height: 1.5;
-      margin-bottom: 16px;
-    }
-
-    .helpline-list {
-      list-style: none;
-      margin-bottom: 20px;
-    }
-
-    .helpline-list li {
-      padding: 10px 12px;
-      background: rgba(255, 255, 255, 0.04);
-      border-radius: 8px;
-      margin-bottom: 8px;
-      font-size: 0.95rem;
-      display: flex;
-      justify-content: space-between;
-    }
-
-    .helpline-list strong {
-      color: var(--cyan);
-    }
-
-    @keyframes pulse {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.4; transform: scale(0.8); }
-    }
-
-    @keyframes fadeUp {
-      from { opacity: 0; transform: translateY(18px) scale(0.97); }
-      to { opacity: 1; transform: translateY(0) scale(1); }
-    }
-  </style>
-</head>
-<body>
-
-  <!-- Escena 3D -->
-  <div id="canvas-container"></div>
-
-  <!-- Barra Superior -->
-  <header>
-    <div class="brand">
-      <span class="dot"></span>
-      NETSKY // CORE
-    </div>
-    <div class="top-controls">
-      <button id="btn-mute" class="btn-ghost" title="Activar o silenciar voz y pulso sonoro">🔊 VOZ: ON</button>
-      <button id="btn-open-help" class="btn-ghost btn-help">HABLAR CON ALGUIEN</button>
-    </div>
-  </header>
-
-  <!-- Pantallas Interactivas -->
-  <main>
-    <!-- PANTALLA 0: Arranque Inmersivo (Habilita Audio + Voz) -->
-    <section id="screen-boot" class="screen active">
-      <div class="z-phrase" style="color: var(--cyan);">SISTEMA NETSKY EN LÍNEA</div>
-      <p class="subtitle">
-        Protocolo de interrupción neuronal y activación humana. Sin sermones. Sin vueltas. 60 segundos para cambiar tu química.
-      </p>
-      <button id="btn-start-protocol" class="btn-primary">INICIAR PROTOCOLO</button>
-    </section>
-
-    <!-- PANTALLA 1: Secuencia Introductoria + Selector de Movilidad -->
-    <section id="screen-intro" class="screen">
-      <div id="intro-phrase" class="z-phrase">FRENA LA CABEZA.</div>
-      <p id="intro-sub" class="subtitle">Elige tu estado físico actual para calibrar el primer impacto:</p>
-
-      <div id="mobility-options" class="mobility-grid" style="opacity: 0; transition: opacity 0.6s ease;">
-        <button class="card-btn" data-mobility="full">
-          <h3>⚡ Movilidad Total</h3>
-          <p>Flexiones, sentadillas explosivas, saltos y activación de cuerpo completo.</p>
-        </button>
-        <button class="card-btn" data-mobility="upper">
-          <h3>🦾 Tren Superior / Silla</h3>
-          <p>Flexiones inclinadas, golpes al aire, tensión isométrica y enfoque mental.</p>
-        </button>
-        <button class="card-btn" data-mobility="minimal">
-          <h3>🫁 Energía Mínima / Piso</h3>
-          <p>Respiración de fuego, contracción muscular máxima y juegos de enfoque visual.</p>
-        </button>
-      </div>
-    </section>
-
-    <!-- PANTALLA 2: Reto Activo (Temporizador + Punto de Enfoque) -->
-    <section id="screen-challenge" class="screen">
-      <div class="challenge-box">
-        <span id="ch-discipline" class="discipline-tag">FISIOLOGÍA</span>
-        <h2 id="ch-title" class="challenge-title">SENTADILLAS EXPLOSIVAS</h2>
-        <p id="ch-desc" class="challenge-desc">Baja rápido, sube con fuerza. No pienses, solo cuenta repeticiones hasta que suene la señal.</p>
-
-        <div id="ch-timer" class="timer-display">45</div>
-
-        <!-- Punto guía visual para ocupar la atención -->
-        <div class="focus-track">
-          <div id="focus-dot" class="focus-dot"></div>
-        </div>
-        <div class="focus-label">SIGUE EL PUNTO CON LA MIRADA MIENTRAS EJECUTAS</div>
-
-        <div style="display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;">
-          <button id="btn-complete-now" class="btn-primary" style="background: var(--green);">¡LO COMPLETÉ!</button>
-          <button id="btn-skip-challenge" class="btn-ghost">CAMBIAR RETO</button>
-        </div>
-      </div>
-    </section>
-
-    <!-- PANTALLA 3: Motor Principal ("La Máquina de Dopamina Sana") -->
-    <section id="screen-hub" class="screen">
-      <div class="z-phrase" id="hub-feedback" style="min-height: 70px; font-size: 2rem; color: var(--green);">
-        ¡CIRCUITO INTERRUMPIDO!
-      </div>
-      <p class="subtitle" style="margin-bottom: 10px;">
-        Tu cerebro acaba de recibir una descarga de dopamina y noradrenalina. Mantén la inercia.
-      </p>
-
-      <button id="btn-random-challenge" class="mega-trigger">
-        <span>OTRO RETO</span>
-        <span style="font-size: 0.75rem; font-weight: 700; opacity: 0.8;">ALEATORIO</span>
-      </button>
-
-      <div class="stats-bar">
-        <div>RETOS SUPERADOS: <strong id="stat-count">1</strong></div>
-        <div>MODO: <strong id="stat-mode">TOTAL</strong></div>
-        <div><button id="btn-change-mode" class="btn-ghost" style="padding: 4px 10px; font-size: 0.75rem;">CAMBIAR MODO</button></div>
-      </div>
-    </section>
-  </main>
-
-  <!-- Modal Discreto de Ayuda Humana -->
-  <div id="help-modal" class="modal-backdrop">
-    <div class="modal-card">
-      <h2>CONEXIÓN HUMANA DIRECTA</h2>
-      <p>
-        A veces la mejor jugada es hablar con alguien real. Estas líneas son gratuitas, confidenciales y atienden las 24 horas:
-      </p>
-      <ul class="helpline-list">
-        <li><span>🇦🇷 Argentina (Asistencia al Suicida)</span> <strong>135 / (011) 5275-1135</strong></li>
-        <li><span>🇺🇸 Estados Unidos / Canadá</span> <strong>988</strong></li>
-        <li><span>🇪🇸 España (Línea de Atención)</span> <strong>024</strong></li>
-        <li><span>🇲🇽 México (Línea de la Vida)</span> <strong>800 911 2000</strong></li>
-        <li><span>🌍 Internacional (Directorio Global)</span> <strong>findahelpline.com</strong></li>
-      </ul>
-      <button id="btn-close-help" class="btn-primary" style="width: 100%; padding: 12px;">VOLVER A NETSKY</button>
-    </div>
-  </div>
-
-  <!-- Three.js vía CDN -->
-  <script type="importmap">
-    {
-      "imports": {
-        "three": "https://unpkg.com/three@0.160.0/build/three.module.js"
-      }
-    }
-  </script>
-
-  <script type="module">
-    import * as THREE from 'three';
-
-    // ==========================================
-    // 1. BASE DE DATOS EXTENSIBLE DE EJERCICIOS
-    // ==========================================
-    // Puedes añadir cientos de ejercicios aquí siguiendo la misma estructura.
-    // mobility: 'full' | 'upper' | 'minimal'
-    const EXERCISES_DB = [
-      // FISIOLOGÍA Y ACTIVACIÓN SOMÁTICA
-      {
-        discipline: "Fisiología Somática",
-        mobility: ["full"],
-        duration: 45,
-        title: "SENTADILLAS EXPLOSIVAS",
-        desc: "Pies al ancho de hombros. Baja controlando y sube con máxima velocidad. Haz todas las que puedas en 45 segundos."
-      },
-      {
-        discipline: "Fisiología Somática",
-        mobility: ["full", "upper"],
-        duration: 45,
-        title: "FLEXIONES AL FALLO CONTROLADO",
-        desc: "En el piso o apoyado contra una pared/mesa. Pecho abajo, empuja fuerte. Que los brazos quemen para apagar el ruido mental."
-      },
-      {
-        discipline: "Fisiología Somática",
-        mobility: ["full", "upper", "minimal"],
-        duration: 30,
-        title: "TENSIÓN ISOMÉTRICA TOTAL",
-        desc: "Aprieta todos los músculos de tu cuerpo al mismo tiempo (puños, brazos, abdomen, piernas) al 90% de fuerza durante 30 segundos sin soltar."
-      },
-      {
-        discipline: "Fisiología Somática",
-        mobility: ["full", "upper"],
-        duration: 40,
-        title: "SHADOW BOXING VELOZ",
-        desc: "Lanza golpes rectos al aire lo más rápido que puedas. Uno-dos constante. Sigue el punto cian con la vista mientras golpeas."
-      },
-
-      // CONTROL AUTONÓMICO Y RESPIRACIÓN
-      {
-        discipline: "Control Autonómico",
-        mobility: ["full", "upper", "minimal"],
-        duration: 45,
-        title: "SUSPIRO FISIOLÓGICO (STANFORD)",
-        desc: "Inhala profundo por la nariz, haz una segunda inhalación corta encima para llenar los pulmones al 100%, y exhala lento por la boca. Repite."
-      },
-      {
-        discipline: "Control Autonómico",
-        mobility: ["full", "upper", "minimal"],
-        duration: 40,
-        title: "RESPIRACIÓN DE FUEGO (KAPALABHATI)",
-        desc: "Exhalaciones cortas y potentes por la nariz bombeando el abdomen hacia adentro cada segundo. Oxigena el cerebro de golpe."
-      },
-      {
-        discipline: "Control Autonómico",
-        mobility: ["full", "upper", "minimal"],
-        duration: 35,
-        title: "APNEA DE REINICIO",
-        desc: "Inhala profundo, suelta todo el aire y aguanta sin respirar mirando el punto en movimiento hasta que termine el reloj."
-      },
-
-      // NEUROCIENCIA VISUAL Y ATENCIONAL
-      {
-        discipline: "Neurociencia Visual",
-        mobility: ["full", "upper", "minimal"],
-        duration: 30,
-        title: "DESACTIVACIÓN DE AMÍGDALA (EMDR)",
-        desc: "Mantén la cabeza quieta y sigue únicamente con tus ojos el punto cian de izquierda a derecha sin perderlo ni un segundo."
-      },
-      {
-        discipline: "Neurociencia Visual",
-        mobility: ["full", "upper", "minimal"],
-        duration: 30,
-        title: "VISIÓN PANORÁMICA",
-        desc: "Fija la vista en el centro de la pantalla pero expande tu atención a las esquinas de la habitación sin mover los ojos."
-      },
-      {
-        discipline: "Neurociencia Visual",
-        mobility: ["full", "upper", "minimal"],
-        duration: 35,
-        title: "CONTEO INVERSO DE ALTO ESTRÉS",
-        desc: "En voz alta, resta de 7 en 7 empezando desde 300 (300, 293, 286...) lo más rápido posible mientras sigues el punto."
-      },
-
-      // PSICOLOGÍA CONDUCTUAL Y MICRO-ACCIONES
-      {
-        discipline: "Micro-Acción Conductual",
-        mobility: ["full", "upper", "minimal"],
-        duration: 45,
-        title: "CHOQUE TÉRMICO INMEDIATO",
-        desc: "Si tienes agua fría cerca, mójate la cara y las muñecas ahora mismo. Activa el reflejo de inmersión mamífero y baja las pulsaciones."
-      },
-      {
-        discipline: "Micro-Acción Conductual",
-        mobility: ["full", "upper"],
-        duration: 45,
-        title: "CAMBIO DE TERRITORIO",
-        desc: "Levántate, cambia de habitación o abre una ventana de par en par. Cambia el aire y la luz que entra a tus ojos."
-      },
-      {
-        discipline: "Micro-Acción Conductual",
-        mobility: ["full", "upper", "minimal"],
-        duration: 30,
-        title: "POSTURA DE EXPANSIÓN",
-        desc: "Espalda recta, hombros atrás, mentón arriba y brazos abiertos ocupando espacio. Mantén la postura mientras respiras hondo."
-      },
-
-      // ESTOICISMO PRÁCTICO Y REENCUADRE
-      {
-        discipline: "Estoicismo Aplicado",
-        mobility: ["full", "upper", "minimal"],
-        duration: 30,
-        title: "CORTE DE RUMIA",
-        desc: "Di en voz alta: 'Este pensamiento es solo electricidad en mi cerebro, no una orden'. Respira profundo 3 veces."
-      },
-      {
-        discipline: "Estoicismo Aplicado",
-        mobility: ["full", "upper", "minimal"],
-        duration: 35,
-        title: "ENFOQUE DE TRINCHERA",
-        desc: "Olvida el año que viene y olvida mañana. Tu única misión en el universo ahora mismo es terminar estos 35 segundos."
-      }
-    ];
-
-    // ==========================================
-    // 2. MOTOR DE AUDIO GENERATIVO + VOZ (TTS)
-    // ==========================================
-    class SoundEngine {
-      constructor() {
-        this.ctx = null;
-        this.muted = false;
-        this.pulseInterval = null;
-        this.bpm = 75;
-      }
-
-      init() {
-        if (!this.ctx) {
-          const AudioCtx = window.AudioContext || window.webkitAudioContext;
-          this.ctx = new AudioCtx();
-        }
-        if (this.ctx.state === 'suspended') {
-          this.ctx.resume();
-        }
-      }
-
-      speak(text) {
-        if (this.muted || !('speechSynthesis' in window)) return;
-        window.speechSynthesis.cancel();
-        const utterance = new SpeechSynthesisUtterance(text);
-        utterance.lang = 'es-ES';
-        utterance.rate = 1.08;
-        utterance.pitch = 0.85; // Tono firme estilo IA protectora
-        window.speechSynthesis.speak(utterance);
-      }
-
-      playPulse(freq = 110, duration = 0.12) {
-        if (this.muted || !this.ctx) return;
-        const osc = this.ctx.createOscillator();
-        const gain = this.ctx.createGain();
-        osc.type = 'triangle';
-        osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
-        osc.frequency.exponentialRampToValueAtTime(40, this.ctx.currentTime + duration);
-
-        gain.gain.setValueAtTime(0.18, this.ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + duration);
-
-        osc.connect(gain);
-        gain.connect(this.ctx.destination);
-        osc.start();
-        osc.stop(this.ctx.currentTime + duration);
-      }
-
-      startHeartbeat(bpm = 80) {
-        this.stopHeartbeat();
-        this.bpm = bpm;
-        const intervalMs = (60 / this.bpm) * 1000;
-        this.pulseInterval = setInterval(() => {
-          this.playPulse(this.bpm > 100 ? 150 : 105, 0.14);
-        }, intervalMs);
-      }
-
-      stopHeartbeat() {
-        if (this.pulseInterval) {
-          clearInterval(this.pulseInterval);
-          this.pulseInterval = null;
-        }
-      }
-
-      playSuccessChord() {
-        if (this.muted || !this.ctx) return;
-        [261.63, 329.63, 392.00, 523.25].forEach((freq, idx) => {
-          setTimeout(() => this.playPulse(freq, 0.35), idx * 70);
-        });
-      }
-    }
-
-    const audio = new SoundEngine();
-
-    // ==========================================
-    // 3. ESCENA 3D EN THREE.JS (ROBOT + TÚNEL)
-    // ==========================================
-    const container = document.getElementById('canvas-container');
-    const scene = new THREE.Scene();
-    scene.fog = new THREE.FogExp2(0x040407, 0.035);
-
-    const camera = new THREE.PerspectiveCamera(70, window.innerWidth / window.innerHeight, 0.1, 1000);
-    camera.position.z = 12;
-
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-    renderer.setSize(window.innerWidth, window.innerHeight);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    container.appendChild(renderer.domElement);
-
-    // Entidad Robótica Central (Núcleo + Anillos + Visor)
-    const robotGroup = new THREE.Group();
-    scene.add(robotGroup);
-
-    const coreGeo = new THREE.IcosahedronGeometry(2.2, 1);
-    const coreMat = new THREE.MeshBasicMaterial({
-      color: 0x00f0ff,
-      wireframe: true,
-      transparent: true,
-      opacity: 0.75
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>SHAKA-MIND · cortá el bucle</title>
+<style>
+:root{--bg:#050508;--cy:#00f0ff;--gr:#39ff14;--am:#ffaa00;--tx:#eaf6ff;--mu:#9fb3c2;
+  --padbot:max(18px,env(safe-area-inset-bottom));color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden}
+@supports (height:100dvh){html,body{height:100dvh}}
+#c{position:fixed;inset:0;width:100%;height:100%}
+button,select{font-family:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--am);outline-offset:3px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden}
+#top{position:fixed;top:0;left:0;right:0;z-index:30;display:flex;justify-content:space-between;align-items:center;gap:6px;padding:max(8px,env(safe-area-inset-top)) 12px 16px;background:linear-gradient(var(--bg) 55%,transparent)}
+.brand{color:var(--cy);letter-spacing:.14em;font-size:12px;font-weight:900}
+.tl{display:flex;gap:6px;align-items:center}
+.ico{width:42px;height:42px;border-radius:12px;border:2px solid #ffffff40;background:#ffffff10;color:var(--tx);font-size:18px;display:inline-flex;align-items:center;justify-content:center}
+.help{min-height:42px;max-width:130px;padding:6px 9px;border:0;border-radius:12px;background:var(--am);color:#1a1000;font-weight:800;font-size:10.5px;line-height:1.15}
+.sec{position:absolute;inset:0;z-index:20;display:none;flex-direction:column;align-items:center;gap:12px;padding:84px 16px var(--padbot);overflow:auto}
+.sec.on{display:flex}.ctr{justify-content:center}.sp{justify-content:space-between}
+.pn{background:#050508b8;backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);border:1px solid #ffffff14;border-radius:16px;padding:12px 16px;max-width:min(92vw,620px);text-align:center}
+h1,h2{margin:0 0 6px;line-height:1.15}h1{font-size:clamp(28px,7vw,46px);font-weight:900}h2{font-size:clamp(21px,5vw,30px)}
+p{margin:6px 0;line-height:1.4}.mu{color:var(--mu);font-size:14px}.tag{color:var(--cy);font-size:12px;letter-spacing:.16em;font-weight:800}.wn{color:var(--am);font-size:14px}
+.st{display:flex;flex-direction:column;gap:10px;width:min(92vw,520px)}.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.btn{font-weight:800;letter-spacing:.04em;font-size:16px;color:#031014;background:var(--cy);border:0;border-radius:16px;padding:14px 20px;min-height:56px;box-shadow:0 0 26px #00f0ff55}
+.btn.a{background:#ffffff12;color:var(--tx);border:2px solid #ffffff40;box-shadow:none}.btn.g{background:var(--gr)}.btn.o{background:var(--am)}.btn.s{min-height:46px;font-size:14px;padding:8px 14px}
+.mob{text-align:left}.mob b{display:block;font-size:17px}.mob span{font-weight:500;font-size:13px;opacity:.85}
+#pw{position:fixed;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;perspective:700px;pointer-events:none}
+.ph{font-weight:900;font-size:clamp(26px,6.5vw,62px);text-align:center;padding:0 20px;max-width:900px;text-shadow:0 0 28px #00f0ff99;animation:z var(--d) cubic-bezier(.2,.7,.3,1) forwards}
+@keyframes z{0%{transform:translateZ(-900px);opacity:0;filter:blur(8px)}25%{opacity:1;filter:blur(0)}80%{opacity:1}100%{transform:translateZ(260px);opacity:0}}
+.slot{text-align:center;font-weight:900;font-size:clamp(26px,6.5vw,56px);padding:0 20px;text-shadow:0 0 24px #39ff1488}.slot small{display:block;font-size:13px;letter-spacing:.2em;color:var(--cy);margin-bottom:8px}
+@media(prefers-reduced-motion:reduce){.ph{animation:f var(--d) ease forwards}@keyframes f{0%{opacity:0}20%,80%{opacity:1}100%{opacity:0}}}
+#skip{display:none;position:fixed;z-index:25;left:50%;bottom:var(--padbot);transform:translateX(-50%)}body[data-p=intro] #skip{display:block}
+.tm{font-size:clamp(60px,15vw,110px);font-weight:900;line-height:1;text-shadow:0 0 30px #00f0ff99;font-variant-numeric:tabular-nums}
+.bar{width:min(80vw,420px);height:6px;border-radius:3px;background:#ffffff20;overflow:hidden}.bar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--cy),var(--gr))}
+.trk{width:min(88vw,520px);height:34px;border-radius:17px;background:#ffffff0c;border:1px solid #00f0ff40;position:relative}.trk i{position:absolute;top:4px;left:0;width:24px;height:24px;border-radius:50%;background:var(--gr);box-shadow:0 0 18px var(--gr)}
+.cue{min-height:1.4em;font-size:clamp(18px,4vw,26px);font-weight:800;color:var(--gr);text-align:center;text-shadow:0 0 14px #000}
+.big{font-weight:900;font-size:clamp(24px,6.5vw,38px);color:#021014;border:0;border-radius:999px;padding:28px;width:min(88vw,440px);background:linear-gradient(135deg,var(--cy),var(--gr));box-shadow:0 0 40px #00f0ff80,0 0 90px #39ff1440}
+.en .btn{width:44px;min-height:44px;padding:0;border-radius:12px}.en .btn.sel{background:var(--gr);color:#031014}
+.quote-box{border-left:3px solid var(--am);padding:8px 12px;margin:8px 0;background:#ffaa0010;border-radius:0 10px 10px 0;text-align:left}
+.quote-box small{display:block;color:var(--am);font-size:11px;letter-spacing:.14em;font-weight:800;text-transform:uppercase;margin-bottom:2px}
+dialog{background:#0b0f14;color:var(--tx);border:2px solid var(--am);border-radius:18px;max-width:min(94vw,600px);max-height:88vh;overflow:auto;padding:20px;overscroll-behavior:contain}dialog::backdrop{background:#000c}
+dialog h2{color:var(--am)}.ln{list-style:none;margin:12px 0;padding:0;display:flex;flex-direction:column;gap:8px}.ln li{background:#ffffff0d;border-radius:12px;padding:10px 12px}.ln b{display:block}.ln a{color:var(--cy);font-weight:800;font-size:18px;text-decoration:none}
+select{width:100%;min-height:46px;border-radius:12px;background:#111821;color:var(--tx);border:2px solid #ffffff40;padding:8px;font-size:15px}
+label.t{display:flex;align-items:center;gap:10px;margin:10px 0;font-size:15px}label.t input{width:22px;height:22px}
+#fatal{position:fixed;z-index:40;left:16px;right:16px;top:90px;background:#2a0f0f;border:2px solid var(--am);border-radius:14px;padding:14px;text-align:center}
+
+/* ---- catálogo / selector por categoría y ejercicio ---- */
+.cat-chips{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.chip{padding:7px 11px;border-radius:999px;border:1px solid #ffffff30;background:#ffffff0c;color:var(--tx);font-size:12px;font-weight:700}
+.chip.on{background:var(--cy);color:#031014;border-color:var(--cy)}
+.ex-list{display:flex;flex-direction:column;gap:8px;max-height:48vh;overflow:auto;margin:10px 0;padding-right:4px}
+.ex-item{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;padding:11px 13px;border-radius:12px;border:1px solid #ffffff22;background:#ffffff08;color:var(--tx)}
+.ex-item:hover{border-color:var(--gr);background:#39ff1412}
+.ex-item b{display:block;font-size:15px;color:#fff}
+.ex-item small{display:block;color:var(--mu);font-size:12px;margin-top:2px}
+.ex-badge{font-size:11px;font-weight:800;color:var(--cy);white-space:nowrap;background:#00f0ff18;padding:4px 8px;border-radius:8px}
+
+/* ---- minijuegos interactivos ---- */
+#react{position:fixed;inset:0;z-index:22;pointer-events:none;display:none}
+#react.on{display:block}
+#react .tg{position:absolute;width:64px;height:64px;border-radius:50%;border:0;cursor:pointer;pointer-events:auto;
+  background:radial-gradient(circle at 35% 30%,#b8ffd0,#39ff14 45%,#0a6a0a);
+  box-shadow:0 0 22px #39ff14c0,inset 0 0 8px #ffffff80;
+  animation:tg .9s ease-in-out infinite;
+  -webkit-tap-highlight-color:transparent;touch-action:manipulation}
+@keyframes tg{0%,100%{box-shadow:0 0 22px #39ff14c0,inset 0 0 8px #ffffff80}50%{box-shadow:0 0 44px #39ff14ff,inset 0 0 16px #ffffffff}}
+@media(prefers-reduced-motion:reduce){#react .tg{animation:none}}
+
+/* Juego 2: Disolver pensamientos intrusivos */
+#react .thought-orb{position:absolute;padding:12px 16px;border-radius:999px;border:2px solid var(--am);cursor:pointer;pointer-events:auto;
+  background:radial-gradient(circle at 30% 30%,#3d2600,#140c00);color:#ffd98e;font-weight:800;font-size:13px;
+  box-shadow:0 0 22px #ffaa0066;transition:transform .15s,opacity .2s;touch-action:manipulation;max-width:190px;text-align:center}
+#react .thought-orb.pop{transform:scale(1.35);opacity:0;border-color:var(--cy);color:var(--cy)}
+
+/* Juego 3: Pulso Zen */
+#zen-wrap{position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);width:200px;height:200px;display:flex;align-items:center;justify-content:center;pointer-events:auto}
+#zen-target{position:absolute;width:140px;height:140px;border-radius:50%;border:3px dashed var(--cy);box-shadow:0 0 20px #00f0ff44;pointer-events:none}
+#zen-pulse{width:40px;height:40px;border-radius:50%;border:0;background:radial-gradient(circle,#b8ffd0,var(--gr));box-shadow:0 0 28px var(--gr);cursor:pointer;touch-action:manipulation}
+
+#ch.react #hs,#ch.react #hw,#ch.react .bar,#ch.react #cu{display:none}
+@media (max-width:720px),(pointer:coarse){
+  :root{--padbot:calc(max(24px,env(safe-area-inset-bottom)) + 88px)}
+  dialog{max-height:calc(100dvh - 96px);padding-bottom:calc(20px + env(safe-area-inset-bottom))}
+}
+</style></head>
+<body data-p="start">
+<canvas id="c" aria-hidden="true"></canvas><div id="lv" class="sr" role="status" aria-live="polite"></div><div id="pw" aria-hidden="true"></div><div id="react" aria-hidden="true"></div><div id="fatal" hidden></div>
+
+<header id="top"><b class="brand">SHAKA-MIND</b><div class="tl">
+<button id="bCat" class="ico" aria-label="Explorar categorías y ejercicios" title="Catálogo">📋</button>
+<button id="bS" class="ico" aria-label="Sonido" title="Sonido">🔊</button>
+<button id="bV" class="ico" aria-label="Voz y ajustes" title="Elegir voz">🗣️</button>
+<button id="bH" class="help">HABLAR CON ALGUIEN AHORA</button></div></header>
+
+<section id="st" class="sec ctr on">
+<div class="pn"><h1>SHAKA-MIND</h1><p>Cortá el bucle. Cuerpo, respiración, neurociencia, sabiduría práctica y mini-juegos en retos de un minuto.</p>
+<p class="mu">Sin destellos. No es terapia ni reemplaza ayuda profesional: si estás mal o en peligro, el botón naranja de arriba está siempre.</p></div>
+<div class="st">
+<button id="bE" class="btn">ENTRAR</button>
+<button id="bCat2" class="btn a s">📋 Elegir por categoría o ejercicio</button>
+<button id="bQ" class="btn a s">Entrar en silencio (sin sonido ni voz)</button>
+<button id="bV2" class="btn a s">🗣️ Elegir voz</button></div></section>
+
+<section id="se" class="sec ctr">
+<div class="pn"><h1>¿Cómo está tu cuerpo ahora?</h1><p class="mu">Hacé lo que puedas. Parar siempre está bien.</p></div>
+<div class="st">
+<button class="btn mob" data-m="f"><b>MOVILIDAD COMPLETA</b><span>Sentadillas, burpees, equilibrio, baile</span></button>
+<button class="btn mob g" data-m="u"><b>TREN SUPERIOR / SILLA</b><span>Flexiones inclinadas, golpes al aire, coordinación</span></button>
+<button class="btn mob o" data-m="m"><b>ENERGÍA MÍNIMA / EN EL PISO</b><span>Respiración, nervio vago, mente y mini-juegos</span></button></div></section>
+
+<section id="ch" class="sec sp">
+<div class="pn"><div id="ct" class="tag"></div><h2 id="ht"></h2><p id="hs"></p><p id="hw" class="wn"></p></div>
+<div style="display:flex;flex-direction:column;align-items:center;gap:10px">
+<div id="tm" class="tm" aria-hidden="true">45</div><div class="bar"><i id="bar"></i></div>
+<div id="trk" class="trk" hidden><i id="dot"></i></div><div id="cu" class="cue"></div>
+<div class="row"><button id="bP" class="btn a">PARAR</button><button id="bO" class="btn a">OTRO</button><button id="bD" class="btn g">LISTO ✓</button></div></div></section>
+
+<section id="hb" class="sec sp">
+<div class="pn"><h2 id="hm"></h2>
+<div class="quote-box"><small id="hqTag">SEPARADOR · SABIDURÍA PRÁCTICA</small><p id="hq" style="margin:0;font-size:15px"></p></div>
+<div id="hst" class="mu"></div></div>
+<div style="display:flex;flex-direction:column;align-items:center;gap:10px">
+<button id="bB" class="big">DAME OTRO RETO</button>
+<div class="row">
+  <button id="bCat3" class="btn a s">📋 Elegir ejercicio</button>
+  <button id="bF" class="btn a s" hidden>⏸ FRENAR</button>
+</div>
+<div id="enb" hidden><div class="mu" style="text-align:center;margin-bottom:6px">¿Cómo está tu energía? (opcional)</div><div class="row en" id="en"></div></div>
+<button id="bM" class="btn a s"></button></div></section>
+<button id="skip" class="btn a s">Saltar intro</button>
+
+<!-- CATÁLOGO POR CATEGORÍA Y EJERCICIO -->
+<dialog id="dc" aria-labelledby="dct">
+  <h2 id="dct" style="color:var(--cy)">Explorar ejercicios</h2>
+  <p class="mu" style="margin:2px 0 8px">Filtrá por disciplina o tocá cualquier ejercicio para arrancarlo ahora.</p>
+  <div id="catChips" class="cat-chips"></div>
+  <div id="exList" class="ex-list"></div>
+  <form method="dialog" style="margin-top:10px"><button class="btn" style="width:100%">Cerrar</button></form>
+</dialog>
+
+<!-- AYUDA -->
+<dialog id="dh" aria-labelledby="dht"><h2 id="dht">Hablar con alguien ahora</h2>
+<p>No tenés que atravesar esto solo/a. Podés llamar o escribir ahora mismo.</p>
+<ul class="ln">
+<li><b>Argentina · Centro de Asistencia al Suicida</b><a href="tel:135">Llamar al 135</a> <span class="mu">(CABA y GBA)</span><br><a href="tel:+541152751135">(011) 5275-1135</a> <span class="mu">(resto del país)</span></li>
+<li><b>Estados Unidos · 988</b><a href="tel:988">Llamar al 988</a> · <a href="sms:988">Mensaje al 988</a></li>
+<li><b>España · Línea 024</b><a href="tel:024">Llamar al 024</a></li>
+<li><b>México · Línea de la Vida</b><a href="tel:8009112000">800 911 2000</a></li>
+<li><b>Chile · Prevención del suicidio</b><a href="tel:*4141">*4141</a></li>
+<li><b>Otro país</b><a href="https://findahelpline.com" target="_blank" rel="noopener">findahelpline.com</a></li></ul>
+<p><b>Si estás en peligro inmediato</b>, llamá a emergencias (911 o 112) y avisale a alguien cercano.</p>
+<form method="dialog"><button class="btn" style="width:100%">Volver</button></form></dialog>
+
+<!-- VOZ Y SONIDO -->
+<dialog id="dv" aria-labelledby="dvt"><h2 id="dvt" style="color:var(--cy)">Voz y sonido</h2>
+<label for="vsel" class="mu">Voz <span id="vcount"></span></label>
+<select id="vsel"></select>
+<div class="row" style="margin:8px 0">
+<button id="bVr" type="button" class="btn a s">🔄 Recargar voces</button>
+<button id="bVa" type="button" class="btn a s">🎧 Escuchar cada una</button></div>
+<label class="t"><input type="checkbox" id="kAll"> Mostrar todas las voces (incluye otros idiomas)</label>
+<label class="mu" for="vr">Velocidad de la voz</label><input type="range" id="vr" min=".7" max="1.4" step=".05" style="width:100%">
+<p class="mu" id="vnote"></p>
+<label class="t"><input type="checkbox" id="kV"> Voz guía</label>
+<label class="t"><input type="checkbox" id="kS"> Sonido y pulso</label>
+<label class="t"><input type="checkbox" id="kA"> Modo continuo (al terminar un reto arranca otro solo)</label>
+<div class="row"><button id="bT" type="button" class="btn a s">▶ Probar voz</button></div>
+<form method="dialog" style="margin-top:12px"><button class="btn" style="width:100%">Listo</button></form></dialog>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const $=s=>document.querySelector(s),sleep=ms=>new Promise(r=>setTimeout(r,ms)),rnd=a=>a[Math.random()*a.length|0],cl=(v,a,b)=>Math.max(a,Math.min(b,v));
+const RM=matchMedia('(prefers-reduced-motion:reduce)').matches,KEY='shakamind.v3';
+const S={streak:0,last:'',total:0,sound:true,voice:true,mob:'f',vname:'',energy:[],auto:true,rate:1,allv:false};
+try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const ds=d=>d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
+
+const CATS={
+  cue:'Cuerpo y activación',
+  res:'Respiración',
+  men:'Atención y mente',
+  jue:'Juegos de enfoque',
+  ves:'Equilibrio y vestibular',
+  som:'Terapia somática',
+  vag:'Nervio vago (Polivagal)',
+  act:'ACT y defusión',
+  coo:'Gimnasia cerebral',
+  voz:'Neuroacústica y voz',
+  abs:'Absurdo que distrae',
+  pnl:'PNL',
+  est:'Estoicismo práctico',
+  dep:'Salir del pozo'
+};
+const BPM={cue:[60,110],men:[60,90],jue:[75,105],ves:[60,72],som:[60,68],vag:[60,65],act:[60,70],coo:[72,104],voz:[60,68],abs:[70,100],pnl:[60,70],est:[60,66],dep:[60,80]};
+const MN={f:'Movilidad completa',u:'Tren superior / silla',m:'Energía mínima / piso'};
+
+/* ---- SEPARADORES: MENSAJES BUDISTAS Y ESTOICOS ---- */
+const WISDOM=[
+  {t:'Budismo · Impermanencia (Anicca)',q:'«Todo lo que surge tiene la naturaleza de cesar. Esta tormenta mental también está de paso.»'},
+  {t:'Estoicismo · Marco Aurelio',q:'«Tienes poder sobre tu mente, no sobre los acontecimientos externos. Date cuenta de esto y encontrarás fuerza.»'},
+  {t:'Budismo · Atención Plena',q:'«El dolor es inevitable; el sufrimiento es la historia que la mente construye alrededor del dolor.»'},
+  {t:'Estoicismo · Séneca',q:'«Sufrimos más a menudo en la imaginación que en la realidad.»'},
+  {t:'Budismo · Zen',q:'«Cuando camines, camina. Cuando respires, respira. No le des alojamiento al pensamiento que ya pasó.»'},
+  {t:'Estoicismo · Epicteto',q:'«No son las cosas las que nos perturban, sino nuestra opinión sobre las cosas.»'},
+  {t:'Budismo · Compasión (Metta)',q:'«Háblate hoy con la misma paciencia con la que sostendrías a un amigo cansado.»'},
+  {t:'Estoicismo · Amor Fati',q:'«No pidas que las cosas pasen como deseas; trabaja con lo que hay frente a ti ahora mismo.»'},
+  {t:'Budismo · Desapego',q:'«Eres el cielo vasto; los pensamientos oscuros son solo nubes cruzando por un rato.»'},
+  {t:'Estoicismo · Ciudadela Interior',q:'«En ningún lugar encuentra el ser humano un retiro más tranquilo que en su propia atención presente.»'},
+  {t:'Budismo · El Segundo Dardo',q:'«La vida lanza el primer dardo; no lances tú el segundo juzgándote por cómo te sientes.»'},
+  {t:'Estoicismo · Acción Presente',q:'«Nadie sale del pozo de un salto. Se sale dominando los próximos sesenta segundos.»'}
+];
+
+/* ---- FRASES DE COACHING AMPLIADAS ---- */
+const COACH_MID=[
+  'Mitad hecha. No pares ahora.',
+  'Seguí. El cuerpo ya está mandando.',
+  'Eso es. Cada segundo cambia tu química.',
+  'Tu atención ya salió del bucle. Sostenelo.',
+  'Bien ahí. No negocies con la mente, seguí.'
+];
+const COACH_LATE=[
+  'Una más. Tu cerebro ya está cambiando de canal.',
+  'Últimos segundos. Vos podés.',
+  'Recta final. Sentí el cambio en el cuerpo.',
+  'Ya casi lo tenés. Terminalo con fuerza.',
+  'Diez segundos más: esto ya es tuyo.'
+];
+
+const E=(c,t,m,d,s,o={})=>({c,t,m,d,s,id:t,...o});
+
+/* ---- BASE COMPLETA DE EJERCICIOS (89 retos en 14 categorías) ---- */
+const EX=[
+// 1. CUERPO Y ACTIVACIÓN (15)
+E('cue','Sentadillas explosivas','f',40,'Pies al ancho de los hombros. Bajá y subí rápido, sin pensar. Contá en voz alta.'),
+E('cue','Sentadillas al pulso','f',45,'Sentadillas al ritmo del pulso sonoro. Bajá y subí con el sonido. Los ojos, en el punto verde.',{dot:1}),
+E('cue','Sentadillas con salto','f',45,'Bajá profundo y explotá hacia arriba con un salto. Sentí los cuádriceps arder: eso es energía moviéndose.'),
+E('cue','Burpees a tu ritmo','f',40,'Abajo, plancha, arriba. Si es mucho, sin salto. Sin parar.'),
+E('cue','Marcha enérgica','f',40,'Marchá en el lugar subiendo bien las rodillas y moviendo los brazos.'),
+E('cue','Sacudida total','f',30,'Sacudí manos, brazos, piernas y hombros, como si te sacaras el polvo de encima.'),
+E('cue','Flexiones inclinadas','fu',40,'Manos en una pared, mesa o respaldo firme. Bajá el pecho y empujá, ritmo parejo.'),
+E('cue','Flexiones al fallo controlado','fu',45,'En el piso o contra una pared o mesa. Pecho abajo, empujá fuerte hasta que los brazos quemen para apagar el ruido mental.'),
+E('cue','Golpes al aire','fu',40,'Golpes rápidos alternando brazos, sentado si querés. Exhalá con cada golpe. Mirá el punto.',{dot:1}),
+E('cue','Postura de poder','fum',45,'Pecho abierto, brazos en V, mentón alto. De pie o sentado. Respirá y ocupá espacio.'),
+E('cue','Tensión isométrica total','fum',30,'Apretá todos los músculos de tu cuerpo al mismo tiempo (puños, brazos, abdomen, piernas) al 90% durante treinta segundos sin soltar.',{w:'Si algo duele, aflojá. Parar está bien.'}),
+E('cue','Apretar y soltar','um',40,'Apretá todo: puños, brazos y abdomen al máximo, diez segundos. Soltá de golpe. Repetí.',{w:'Si algo duele, aflojá. Parar está bien.'}),
+E('cue','Estirate como gato','fum',35,'Estirá los brazos al cielo, arqueá la espalda y bostezá fuerte dos veces.'),
+E('cue','Manos calientes','um',30,'Frotá las manos fuerte diez segundos y apoyalas sobre los ojos cerrados. Sentí el calor.'),
+E('cue','Agua fría en la cara','fum',45,'Agua bien fría en muñecas y cara por treinta segundos. Activa el nervio vago y te ancla al presente.'),
+
+// 2. MINI-JUEGOS DE ENFOQUE Y DESPEJE MENTAL (3)
+E('jue','Reacción rápida (Puntos verdes)','fum',30,'Tocá todos los nodos verdes que aparezcan. Cuantos más, mejor. No pienses, el cuerpo decide.',{type:'reaction'}),
+E('jue','Disolver el ruido mental','fum',35,'Tocá las esferas ámbar con pensamientos intrusivos para disolverlas antes de que llenen la pantalla.',{type:'dissolve'}),
+E('jue','Pulso Zen (Sincronía)','fum',35,'Tocá el núcleo verde justo cuando alcance el anillo cian punteado. Respirá y encontrá el ritmo.',{type:'zen'}),
+
+// 3. NEUROCIENCIA VESTIBULAR Y EQUILIBRIO (4)
+E('ves','Equilibrio en un pie','f',35,'Parate sobre un solo pie con los brazos abiertos. Si te sentís firme, cerrá los ojos cinco segundos y volvé a abrirlos.'),
+E('ves','Reflejo vestíbulo-ocular','fum',40,'Fijá la mirada en el núcleo 3D del centro y girá la cabeza lentamente de izquierda a derecha sin despegar los ojos del centro.'),
+E('ves','Caminata talón-punta','f',40,'Caminá en línea recta poniendo el talón de un pie pegado a la punta del otro, como en la cuerda floja. Mirá al frente.'),
+E('ves','Inclinación con eje','fu',35,'Sentado o de pie, incliná el torso suavemente hacia un lado y hacia el otro sintiendo cómo cambia el peso y tu centro de gravedad.'),
+
+// 4. TERAPIA SOMÁTICA Y LIBERACIÓN MIOFASCIAL (4)
+E('som','Liberación de mandíbula','fum',40,'Con las yemas de los dedos hacé círculos firmes en las mejillas y sienes. Dejá caer la mandíbula entreabierta y soltá la lengua del paladar.'),
+E('som','Sonido somático Voo','fum',45,'Apoyá una mano en el pecho, inhalá profundo y exhalá vibrando un sonido grave «VOOOO» hasta quedarte sin aire. Sentí vibrar el esternón.'),
+E('som','Caída de hombros consciente','fum',35,'Subí los hombros hasta las orejas inhalando fuerte, sostené tres segundos y dejalos caer de golpe exhalando por la boca.'),
+E('som','Escaneo de apoyo','fum',45,'Sentí los puntos exactos donde tu cuerpo toca el piso o la silla: talones, muslos, espalda. Dejá que el peso caiga hacia abajo.'),
+
+// 5. TEORÍA POLIVAGAL Y NERVIO VAGO (4)
+E('vag','Mirada lateral Rosenberg','fum',45,'Con la cabeza quieta mirando al frente, llevá solo los ojos al extremo derecho hasta que aparezca un bostezo o suspiro. Después al izquierdo.'),
+E('vag','Masaje auricular vagal','fum',40,'Con el dedo índice masajeá suavemente el hueco interno de ambas orejas (la concha auricular) en círculos lentos mientras exhalás largo.'),
+E('vag','Giro cervical panorámico','fu',40,'Girá lentamente la cabeza hacia atrás por encima del hombro derecho mirando el entorno, volvé al centro y repetí hacia la izquierda.'),
+E('vag','Abrazo de mariposa','fum',45,'Cruzá los brazos sobre el pecho, manos bajo las clavículas, y alterná golpecitos suaves izquierda-derecha al ritmo de tu respiración.'),
+
+// 6. TERAPIA DE ACEPTACIÓN Y COMPROMISO — ACT (4)
+E('act','Prefijo de defusión','fum',40,'Tomá el pensamiento que te molesta y decilo en voz alta empezando con: «Estoy teniendo el pensamiento de que...». Notá la distancia.'),
+E('act','Cantá tu preocupación','fum',35,'Agarrá esa frase pesada de tu cabeza y cantala en voz alta con la melodía del «Feliz Cumpleaños» hasta quitarle seriedad.'),
+E('act','Hojas en el arroyo','fum',45,'Imaginá un arroyo tranquilo. Cada pensamiento que aparezca ponelo sobre una hoja y mirá cómo la corriente se lo lleva sin seguirlo.'),
+E('act','Brújula de valores','fum',45,'Más allá de cómo te sentís hoy: ¿qué clase de persona querés ser en los próximos cinco minutos? Elegí una acción mínima coherente con eso.'),
+
+// 7. GIMNASIA CEREBRAL Y COORDINACIÓN CRUZADA (4)
+E('coo','Codo a rodilla cruzado','fu',40,'De pie o sentado, tocá la rodilla izquierda con el codo derecho y luego al revés, alternando al ritmo del pulso.'),
+E('coo','Círculo y cuadrado','fum',35,'Dibujá en el aire un círculo continuo con la mano derecha mientras con la izquierda dibujás un cuadrado al mismo tiempo.'),
+E('coo','Puño, palma, filo','fum',40,'Sobre una mesa o tus muslos, golpeá alternando puño cerrado, palma abierta y canto de la mano cada vez más rápido.'),
+E('coo','Nariz y oreja','fum',35,'Con la mano derecha tocate la nariz y con la izquierda la oreja derecha. Aplaudi y cambiá de lado sin equivocarte.'),
+
+// 8. NEUROACÚSTICA Y VOCALIZACIÓN (4)
+E('voz','Zumbido de abeja (Bhramari)','fum',45,'Tapate suavemente los oídos con los pulgares, inhalá profundo y exhalá haciendo un zumbido grave «MMMM» continuo.'),
+E('voz','Lectura al revés','fum',40,'Elegí una frase cualquiera y decila en voz alta palabra por palabra desde el final hasta el principio.'),
+E('voz','Nota grave ancla','fum',40,'Inhalá por la nariz y emití una vocal «O» bien grave y estable, siguiendo el tono grave del audio.'),
+E('voz','Trabalenguas veloz','fum',35,'Repetí en voz alta lo más rápido que puedas: «Tres tristes tigres tragaban trigo en un trigal» hasta que salga limpio.'),
+
+// 9. RESPIRACIÓN Y CONTROL AUTONÓMICO (7)
+E('res','Suspiro fisiológico','fum',45,'Inhalá por la nariz y sumá un sorbito más de aire. Soltá todo despacio por la boca.',{b:[3,0,6,0]}),
+E('res','Coherencia cardíaca','fum',60,'Cinco segundos adentro, cinco afuera. Seguí el núcleo: se expande y se contrae.',{b:[5,0,5,0]}),
+E('res','Respiración cuadrada','fum',48,'Inhalá cuatro, sostené cuatro, exhalá cuatro, quedate vacío cuatro. Sin forzar.',{b:[4,4,4,4],w:'Si te mareás o te angustia, volvé a respirar normal.'}),
+E('res','Respiración de fuego','fum',40,'Exhalaciones cortas y potentes por la nariz bombeando el abdomen hacia adentro cada segundo. Oxigena el cerebro de golpe.',{b:[1,0,1,0],w:'Solo sentado o acostado. Si te mareás, parás y respirás normal.'}),
+E('res','Apnea de reinicio','fum',35,'Inhalá profundo, soltá todo el aire y aguantá sin respirar mirando el punto hasta que termine el reloj.',{dot:1,w:'Sin forzar. Si necesitás aire antes, respirá normal.'}),
+E('res','Exhalación larga','um',50,'Inhalá cuatro, exhalá largo seis y descansá dos. Cada exhalación te baja las revoluciones.',{b:[4,0,6,2],w:'Si sentís mareo o angustia, volvé a respirar normal.'}),
+E('res','Respiración rápida','m',30,'Sentado o acostado: respiraciones cortas y rápidas por la nariz con el abdomen. Después exhalá largo y soltá.',{b:[1,0,1,0],w:'Solo sentado o acostado. Nunca en el agua ni manejando.'}),
+
+// 10. ATENCIÓN Y NEUROCIENCIA VISUAL (8)
+E('men','Seguí el punto','fum',45,'Seguí el punto verde solo con los ojos, la cabeza quieta. Respirá lento.',{dot:1}),
+E('men','Visión panorámica','fum',35,'Fijá la vista en un punto y percibí las esquinas sin mover los ojos. Notá cómo se sueltan los hombros.'),
+E('men','Parpadeo consciente','fum',45,'Cerrá los ojos tres segundos, abrilos, mirá un punto lejano tres segundos. Repetí diez veces.'),
+E('men','Cinco, cuatro, tres, dos, uno','fum',45,'Nombrá en voz alta cinco cosas que ves, cuatro que tocás, tres que oís, dos que olés y una que saboreás.'),
+E('men','De siete en siete','fum',45,'Contá hacia atrás desde cien, de a siete. Si te perdés, empezá de nuevo sin enojarte.'),
+E('men','Conteo inverso de alto estrés','fum',35,'En voz alta, restá de 7 en 7 empezando desde 300 (300, 293, 286...) lo más rápido posible mientras seguís el punto.',{dot:1}),
+E('men','Una letra, mil cosas','fum',40,'Elegí una letra y nombrá en voz alta todos los animales, comidas o países que empiecen con ella.'),
+E('men','Cazador de colores','fum',40,'Mirá alrededor y contá en voz alta todo lo azul que veas. Después todo lo redondo.'),
+
+// 11. ABSURDO Y MICRO-ACCIONES (13)
+E('abs','Pato gigante','fum',30,'Decí en voz alta tres usos para un pato gigante. Cuanto más ridículos, mejor.'),
+E('abs','Relator de fútbol','fum',40,'Narrá lo que estás haciendo como relator argentino. ¡Y la taza queda picando en el área!'),
+E('abs','Documental de animales','fum',35,'Describí tu cuarto como narrador de documental, en voz baja y solemne: «aquí habita la media solitaria».'),
+E('abs','Idioma inventado','fum',35,'Inventá un idioma y contale tu día a tu mano sin una sola palabra real. Con gestos y mucha pasión.'),
+E('abs','Presidente pantufla','fum',40,'Elegí un objeto, proclamalo presidente y dale un discurso de tres frases en voz alta.'),
+E('abs','Roberto el mosquito','fum',40,'Ponele un nombre ridículo a tu preocupación, como Roberto el mosquito, y decile en voz alta que hoy se quede quieto.'),
+E('abs','Grito primal contenido','fum',35,'Inhalá profundo y exhalá con un «AAAAA» fuerte desde el diafragma (o un suspiro sonoro). Sacá lo que tengas atorado en el pecho.'),
+E('abs','Ducha fría imaginada','fum',40,'Visualizá agua helada cayendo sobre vos. Frotá tus brazos fuerte con las manos para activar los receptores y respirá rápido.'),
+E('abs','Baile ridículo','f',30,'Bailá lo más ridículo que puedas. Nadie te mira. Seguí el pulso.'),
+E('abs','Marcha de pingüino','f',30,'Caminá como pingüino por la casa hasta que te rías o pasen treinta segundos.'),
+E('abs','Cambio de lugar','fu',40,'Levantate y andá a otra habitación o a una ventana. Abrila. Mirá lo más lejos que puedas.'),
+E('abs','Diez cosas','fu',45,'Agarrá diez objetos fuera de lugar y llevalos a donde van. Contalos en voz alta.'),
+E('abs','Llama de gratitud','fum',45,'Mandale un mensaje a alguien con tres cosas específicas por las que le agradecés hoy. Aunque no las sientas ahora, escribilas.'),
+
+// 12. PNL — PROGRAMACIÓN NEUROLINGÜÍSTICA (7)
+E('pnl','Ancla de fuerza','fum',45,'Recordá un momento en que te sentiste fuerte. Mirá qué veías, qué oías. Apretá pulgar con índice mientras lo sentís: esa es tu ancla.'),
+E('pnl','Cambiá la película','fum',45,'Imaginá tu pensamiento como una imagen. Alejala, bajale el brillo, ponela en blanco y negro y achicala al tamaño de un sello. Notá qué cambia.'),
+E('pnl','Voz de dibujito','fum',40,'Escuchá esa frase que se repite en tu cabeza. Ahora decila en voz alta con voz de dibujito animado, rápida y chillona.'),
+E('pnl','Reencuadre','fum',45,'Tomá eso que te pesa y preguntate: ¿qué otra lectura posible tiene? Decí tres en voz alta, aunque no las creas del todo.'),
+E('pnl','Tercera posición','fum',45,'Imaginá la escena desde afuera, como si le pasara a alguien que querés. ¿Qué le dirías? Decíselo a vos.'),
+E('pnl','Tu yo de dentro de seis meses','fum',45,'Verte dentro de seis meses con un poco más de energía. Mirá qué hacés, qué escuchás. Traé un detalle al presente.'),
+E('pnl','Interrumpí el patrón','fu',35,'Cambiá el cuerpo ya: pararte, cabeza arriba, hombros atrás y una sonrisa exagerada diez segundos. El cerebro lee el cuerpo.'),
+
+// 13. ESTOICISMO PRÁCTICO (9)
+E('est','Lo que sí depende de mí','fum',45,'Nombrá una cosa que depende de vos hoy y una que no. Soltá la segunda con una exhalación larga. Después hacé la primera.'),
+E('est','Pensamiento, no hecho','fum',40,'Decí en voz alta: esto es un pensamiento, no un hecho. Ahora nombrá un movimiento chiquito que puedas hacer ya.'),
+E('est','Corte de rumia','fum',30,'Decí en voz alta: «Este pensamiento es solo electricidad en mi cerebro, no una orden». Respirá profundo tres veces.'),
+E('est','El obstáculo es el camino','fum',40,'Nombrá en una frase lo que te pesa. Ahora elegí una acción concreta de un minuto —pararte, abrir una ventana, mandar un mensaje— y hacela ya.'),
+E('est','Mirá desde arriba','fum',45,'Imaginate desde el cielo: tu casa, tu ciudad, el planeta. Tu problema es real, pero el mundo es enorme. Respirá ahí.'),
+E('est','Esto es lo que hay','fum',40,'Decí en voz alta: esto es lo que hay. ¿Qué puedo hacer con esto en los próximos diez minutos?'),
+E('est','Enfoque de trinchera','fum',35,'Olvidá el año que viene y olvidá mañana. Tu única misión en el universo ahora mismo es terminar estos treinta y cinco segundos.'),
+E('est','Premeditatio malorum','fum',45,'Imaginá el peor escenario posible. Ahora preguntate: «¿Seguiría vivo? ¿Podría actuar?». La respuesta casi siempre es sí. Entonces actuá.'),
+E('est','Memento mori + acción','fum',45,'Pensá: «Podría ser mi último mes». Ahora: «¿Qué haría diferente hoy?». Elegí esa acción y hacela en los próximos diez minutos.'),
+
+// 14. SALIR DEL POZO (8)
+E('dep','El paso más chico','fum',40,'Elegí lo más pequeño posible: tomar agua, abrir una ventana, ponerte medias. Hacelo ahora aunque no tengas ganas.'),
+E('dep','Luz y aire','fu',45,'Andá a una ventana o salí un minuto. Mirá la luz del cielo y respirá aire de afuera.'),
+E('dep','Un mensaje a alguien','fum',45,'Mandale un mensaje corto a alguien: «pensé en vos» o «¿hablamos un rato?». No hace falta explicar nada.'),
+E('dep','Mano en el pecho','fum',45,'Poné una mano en el pecho y decí: esto es difícil, no estoy solo/a, merezco cuidado. Respirá lento.'),
+E('dep','Tres cosas chiquitas','fum',45,'Nombrá en voz alta tres cosas chiquitas que están bien hoy: un café, una canción, tu cama. Sin exagerar.'),
+E('dep','Cinco minutos nomás','fu',40,'Elegí algo que venís evitando y prometete solo cinco minutos. Después podés parar. Empezá ahora.'),
+E('dep','Acción opuesta','fu',40,'Si el cuerpo pide encerrarse, hacé lo contrario en chiquito: abrí la cortina, poné música, saludá a alguien.'),
+E('dep','Ponele nombre','fum',35,'Poné nombre a lo que sentís con una sola palabra y decila en voz alta. Nombrar baja la intensidad.')
+];
+
+/* ---- voz ---- */
+let voices=[],vpoll=0,auditionStop=false;
+const sc=v=>{const n=v.name.toLowerCase(),l=(v.lang||'').replace('_','-').toLowerCase(),nat=/natural|online|premium|enhanced|mejorada/i.test(n);
+if(n.includes('google')&&(l=='es-us'||n.includes('estados unidos')))return 0;
+if(l=='es-ar')return nat?1:2;
+if(l=='es-us')return 3;
+if(l=='es-419'||l=='es-mx'||l=='es-005')return 4;
+if(/^es/.test(l))return nat?4.5:5;
+return 6};
+const cv=()=>{
+  try{
+    const all=speechSynthesis.getVoices()||[];
+    return all.find(v=>v.name===S.vname) || all.find(v=>/^es/i.test(v.lang)) || all[0] || null;
+  }catch(e){return null}
+};
+function loadV(force){
+  if(force)vpoll=0;
+  if(!('speechSynthesis'in window)){$('#vsel').innerHTML='<option>Este navegador no tiene voz</option>';$('#vcount').textContent='';return}
+  let all=[];
+  try{all=speechSynthesis.getVoices()||[]}catch(e){}
+  if(!all.length&&vpoll<14){vpoll++;setTimeout(()=>loadV(false),250)}
+  const es=all.filter(v=>/^es/i.test(v.lang));
+  const shown=(S.allv?all:es).slice().sort((a,b)=>sc(a)-sc(b)||a.name.localeCompare(b.name));
+  voices=shown;
+  const s=$('#vsel');
+  if(!shown.length){
+    s.innerHTML='<option value="">(sin voces detectadas todavía)</option>';
+    $('#vcount').textContent='';
+  }else{
+    s.innerHTML='';
+    shown.forEach(v=>{
+      const o=document.createElement('option');
+      o.value=v.name;
+      const star=/natural|online|premium|enhanced|mejorada/i.test(v.name)?'★ ':'';
+      o.textContent=star+v.name+' ('+v.lang+')';
+      s.appendChild(o);
     });
-    const robotCore = new THREE.Mesh(coreGeo, coreMat);
-    robotGroup.add(robotCore);
-
-    const innerGeo = new THREE.OctahedronGeometry(1.3, 0);
-    const innerMat = new THREE.MeshBasicMaterial({
-      color: 0x39ff14,
-      wireframe: true
+    const cur=cv(); if(cur)s.value=cur.name;
+    $('#vcount').textContent='· '+es.length+' en español'+(S.allv?' / '+all.length+' totales':'');
+  }
+}
+if('speechSynthesis'in window){speechSynthesis.onvoiceschanged=()=>loadV(false);loadV(false)}
+function speak(t,int=true){return new Promise(r=>{if(!S.voice||!('speechSynthesis'in window))return r();try{if(int)speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t),v=cv();if(v){u.voice=v;u.lang=v.lang}else u.lang='es-US';u.rate=S.rate;u.pitch=.97;let d=0;const f=()=>{d||(d=1,r())};u.onend=f;u.onerror=f;setTimeout(f,2500+t.length*95);speechSynthesis.speak(u)}catch(e){r()}})}
+const ann=t=>{if(!S.voice)$('#lv').textContent=t};
+function platformNote(){
+  const ua=navigator.userAgent||'';
+  if(/android/i.test(ua)) return 'En Android: Ajustes → Sistema → Idiomas e introducción de texto → Salida de texto a voz → Motor de Google → ⚙ Instalar datos de voz → Español (Argentina / Estados Unidos / España). Volvé acá y tocá «Recargar voces».';
+  if(/iphone|ipad|ipod/i.test(ua)) return 'En iPhone/iPad: Ajustes → Accesibilidad → Contenido hablado → Voces → Español (Argentina, México, España). Elegí la versión «Mejorada» o «Premium» para que suene natural. Después tocá «Recargar voces».';
+  return 'En Chrome/Edge de PC: las voces «Natural» de Edge (Elena, Tomás) son las más naturales y vienen gratis. En Chrome, «Google español de Estados Unidos» es la mejor opción por defecto. Después tocá «Recargar voces».';
+}
+async function auditionAll(){
+  auditionStop=false;
+  const list=voices.filter(v=>/^es/i.test(v.lang));
+  if(!list.length)return;
+  for(const v of list){
+    if(auditionStop||!dv.open)break;
+    $('#vsel').value=v.name;
+    $('#vcount').textContent='· probando: '+v.name;
+    await new Promise(r=>{
+      try{
+        speechSynthesis.cancel();
+        const u=new SpeechSynthesisUtterance('Hola. Vamos a cortar el bucle.');
+        u.voice=v;u.lang=v.lang;u.rate=S.rate;
+        let d=0;const f=()=>{if(d)return;d=1;r()};
+        u.onend=f;u.onerror=f;setTimeout(f,2200);
+        speechSynthesis.speak(u);
+      }catch(e){r()}
     });
-    const robotInner = new THREE.Mesh(innerGeo, innerMat);
-    robotGroup.add(robotInner);
+    await sleep(120);
+  }
+  loadV(false);
+}
 
-    // Anillos orbitales del guía
-    const ring1 = new THREE.Mesh(
-      new THREE.TorusGeometry(3.2, 0.04, 16, 100),
-      new THREE.MeshBasicMaterial({ color: 0x00f0ff, transparent: true, opacity: 0.5 })
-    );
-    const ring2 = new THREE.Mesh(
-      new THREE.TorusGeometry(3.8, 0.03, 16, 100),
-      new THREE.MeshBasicMaterial({ color: 0xffaa00, transparent: true, opacity: 0.4 })
-    );
-    ring2.rotation.x = Math.PI / 3;
-    robotGroup.add(ring1, ring2);
+/* ---- audio ---- */
+let ctx,mst,bpm=0,bt,pulse=0;
+function ac(){if(!ctx){const A=window.AudioContext||window.webkitAudioContext;if(A){ctx=new A();mst=ctx.createGain();mst.gain.value=.55;mst.connect(ctx.destination)}}if(ctx&&ctx.state=='suspended')ctx.resume()}
+function tone(f,d,v,ty='sine',f2){if(!ctx||!S.sound)return;const t=ctx.currentTime,o=ctx.createOscillator(),g=ctx.createGain();o.type=ty;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(mst);o.start(t);o.stop(t+d+.02)}
+function beats(a,b,d){stopB();const t0=performance.now(),lp=()=>{bpm=a+(b-a)*cl((performance.now()-t0)/(d*1e3),0,1);tone(150,.2,.7,'sine',48);tone(220*(1+(bpm-60)/150),.14,.08);pulse=1;bt=setTimeout(lp,6e4/bpm)};lp()}
+function stopB(){clearTimeout(bt);bpm=0}
+const chime=()=>[523,659,784,1047].forEach((f,i)=>setTimeout(()=>tone(f,.35,.16),i*90));
 
-    // Túnel de Partículas Flúo sobre Fondo Negro
-    const particleCount = 1400;
-    const positions = new Float32Array(particleCount * 3);
-    const colors = new Float32Array(particleCount * 3);
+/* ---- ajustes y diálogos ---- */
+function uiSnd(){$('#bS').textContent=S.sound?'🔊':'🔇';$('#kS').checked=S.sound;$('#kV').checked=S.voice;$('#kA').checked=S.auto;$('#kAll').checked=S.allv;$('#vr').value=S.rate}
+$('#bS').onclick=()=>{ac();S.sound=!S.sound;save();uiSnd()};$('#kA').onchange=e=>{S.auto=e.target.checked;save()};
+$('#kS').onchange=e=>{ac();S.sound=e.target.checked;save();uiSnd()};
+$('#kV').onchange=e=>{S.voice=e.target.checked;if(!S.voice)speechSynthesis.cancel();save();uiSnd()};
+$('#vsel').onchange=e=>{S.vname=e.target.value;save();speak('Hola. Soy tu voz guía. Vamos a cortar el bucle.')};
+$('#kAll').onchange=e=>{S.allv=e.target.checked;save();loadV(false)};
+$('#vr').oninput=e=>{S.rate=+e.target.value;save()};
+$('#bT').onclick=()=>speak('Hola. Soy tu voz guía. Vamos a cortar el bucle.');
+const dv=$('#dv'),dh=$('#dh'),dc=$('#dc');
+const openV=()=>{vpoll=0;loadV(false);uiSnd();$('#vnote').textContent=platformNote();if(!dv.open)dv.showModal()};
+$('#bV').onclick=openV;$('#bV2').onclick=openV;
+$('#bVr').onclick=()=>{loadV(true)};
+$('#bVa').onclick=()=>{auditionAll()};
+dv.addEventListener('close',()=>{auditionStop=true;try{speechSynthesis.cancel()}catch(e){}});
+$('#bH').onclick=()=>{if(!dh.open)dh.showModal();speak('Hablar con alguien ahora. Argentina: uno tres cinco. Estados Unidos: nueve ocho ocho. España: cero dos cuatro. Si estás en peligro inmediato, llamá a emergencias.')};
+dh.addEventListener('close',()=>{try{speechSynthesis.cancel()}catch(e){}});
+uiSnd();
+const fatal=m=>{const f=$('#fatal');f.textContent=m+' La app sigue funcionando sin los fondos 3D y el botón de ayuda también.';f.hidden=false};
 
-    const palette = [
-      new THREE.Color(0x00f0ff), // Cian
-      new THREE.Color(0x39ff14), // Verde neón
-      new THREE.Color(0xffaa00)  // Ámbar
-    ];
-
-    for (let i = 0; i < particleCount; i++) {
-      const radius = 5 + Math.random() * 18;
-      const theta = Math.random() * Math.PI * 2;
-      positions[i * 3] = Math.cos(theta) * radius;
-      positions[i * 3 + 1] = Math.sin(theta) * radius;
-      positions[i * 3 + 2] = (Math.random() - 0.5) * 90;
-
-      const c = palette[Math.floor(Math.random() * palette.length)];
-      colors[i * 3] = c.r;
-      colors[i * 3 + 1] = c.g;
-      colors[i * 3 + 2] = c.b;
-    }
-
-    const particlesGeo = new THREE.BufferGeometry();
-    particlesGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-    particlesGeo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
-
-    const particlesMat = new THREE.PointsMaterial({
-      size: 0.16,
-      vertexColors: true,
-      transparent: true,
-      opacity: 0.85
-    });
-
-    const particleTunnel = new THREE.Points(particlesGeo, particlesMat);
-    scene.add(particleTunnel);
-
-    // Variables de estado visual
-    let tunnelSpeed = 0.12;
-    let targetRobotZ = 0;
-    let mouseX = 0;
-    let mouseY = 0;
-
-    window.addEventListener('mousemove', (e) => {
-      mouseX = (e.clientX / window.innerWidth) * 2 - 1;
-      mouseY = -(e.clientY / window.innerHeight) * 2 + 1;
-    });
-
-    window.addEventListener('resize', () => {
-      camera.aspect = window.innerWidth / window.innerHeight;
-      camera.updateProjectionMatrix();
-      renderer.setSize(window.innerWidth, window.innerHeight);
-    });
-
-    // Bucle de animación 3D
-    const clock = new THREE.Clock();
-    function animate() {
-      requestAnimationFrame(animate);
-      const t = clock.getElapsedTime();
-
-      // Respiración del robot guía (expansión / contracción suave)
-      const breath = 1 + Math.sin(t * 2.2) * 0.08;
-      robotCore.scale.set(breath, breath, breath);
-      robotInner.rotation.y = -t * 0.8;
-      robotInner.rotation.x = t * 0.5;
-
-      ring1.rotation.z = t * 0.4;
-      ring1.rotation.y = Math.sin(t * 0.5) * 0.5;
-      ring2.rotation.y = -t * 0.35;
-
-      // El robot sigue sutilmente al cursor y se acerca/aleja según la fase
-      robotGroup.position.z += (targetRobotZ - robotGroup.position.z) * 0.05;
-      robotGroup.rotation.y += (mouseX * 0.45 - robotGroup.rotation.y) * 0.05;
-      robotGroup.rotation.x += (-mouseY * 0.35 - robotGroup.rotation.x) * 0.05;
-
-      // Avance del túnel de partículas
-      const posAttr = particlesGeo.attributes.position;
-      for (let i = 0; i < particleCount; i++) {
-        let z = posAttr.getZ(i);
-        z += tunnelSpeed;
-        if (z > 15) z = -75;
-        posAttr.setZ(i, z);
-      }
-      posAttr.needsUpdate = true;
-
-      renderer.render(scene, camera);
-    }
-    animate();
-
-    // ==========================================
-    // 4. LÓGICA DE NAVEGACIÓN Y RETOS
-    // ==========================================
-    let userMobility = 'full';
-    let completedCount = parseInt(localStorage.getItem('netsky_completed') || '0', 10);
-    let timerInterval = null;
-    let dotAnimId = null;
-
-    const screens = {
-      boot: document.getElementById('screen-boot'),
-      intro: document.getElementById('screen-intro'),
-      challenge: document.getElementById('screen-challenge'),
-      hub: document.getElementById('screen-hub')
+/* ---- catálogo por categoría y ejercicio ---- */
+let selCat='all';
+function renderCatalog(){
+  const chips=$('#catChips'),list=$('#exList');
+  chips.innerHTML='';
+  const allBtn=document.createElement('button');
+  allBtn.type='button';allBtn.className='chip'+(selCat=='all'?' on':'');
+  allBtn.textContent='Todas ('+EX.length+')';
+  allBtn.onclick=()=>{selCat='all';renderCatalog()};
+  chips.appendChild(allBtn);
+  Object.entries(CATS).forEach(([k,label])=>{
+    const cnt=EX.filter(e=>e.c==k).length;
+    const b=document.createElement('button');
+    b.type='button';b.className='chip'+(selCat==k?' on':'');
+    b.textContent=label+' ('+cnt+')';
+    b.onclick=()=>{selCat=k;renderCatalog()};
+    chips.appendChild(b);
+  });
+  list.innerHTML='';
+  const items=selCat=='all'?EX:EX.filter(e=>e.c==selCat);
+  items.forEach(ex=>{
+    const btn=document.createElement('button');
+    btn.type='button';btn.className='ex-item';
+    const mobTxt=ex.m=='fum'?'Todas':ex.m=='fu'?'Pie/Silla':ex.m=='um'?'Silla/Piso':ex.m=='f'?'Pie':'Piso';
+    btn.innerHTML=`<div><b>${ex.t}</b><small>${CATS[ex.c]} · ${ex.s.slice(0,78)}${ex.s.length>78?'…':''}</small></div><span class="ex-badge">${ex.d}s · ${mobTxt}</span>`;
+    btn.onclick=()=>{
+      dc.close();
+      ac();
+      autoL=-1;
+      endV();
+      run(ex);
     };
+    list.appendChild(btn);
+  });
+}
+const openCat=()=>{renderCatalog();if(!dc.open)dc.showModal()};
+$('#bCat').onclick=openCat;$('#bCat2').onclick=openCat;$('#bCat3').onclick=openCat;
 
-    function showScreen(name) {
-      Object.values(screens).forEach(s => s.classList.remove('active'));
-      screens[name].classList.add('active');
-    }
+/* ---- escena 3D (ESFERA CÓSMICA AGRANDADA) ---- */
+let gl=false,R,sc3,cam,pp,pg,core,wire,inner,glow,halo,NP=2000;
+try{
+R=new THREE.WebGLRenderer({canvas:$('#c'),antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,2));R.setClearColor(0x050508,1);
+sc3=new THREE.Scene();sc3.fog=new THREE.FogExp2(0x050508,.018);cam=new THREE.PerspectiveCamera(60,1,.1,200);
+pp=new Float32Array(NP*3);const pc=new Float32Array(NP*3),cs=[0x00f0ff,0x39ff14,0xffaa00].map(c=>new THREE.Color(c));
+for(let i=0;i<NP;i++){const a=Math.random()*6.283,r=3.4+Math.pow(Math.random(),.7)*14,u=Math.random(),c=u<.6?cs[0]:u<.85?cs[1]:cs[2];pp[i*3]=Math.cos(a)*r;pp[i*3+1]=Math.sin(a)*r;pp[i*3+2]=-Math.random()*90;pc[i*3]=c.r;pc[i*3+1]=c.g;pc[i*3+2]=c.b}
+pg=new THREE.BufferGeometry();pg.setAttribute('position',new THREE.BufferAttribute(pp,3));pg.setAttribute('color',new THREE.BufferAttribute(pc,3));
+const pts=new THREE.Points(pg,new THREE.PointsMaterial({size:.15,vertexColors:true,transparent:true,opacity:.88,depthWrite:false,blending:THREE.AdditiveBlending}));pts.frustumCulled=false;sc3.add(pts);
 
-    // Secuencia de Intro (Acercamiento del robot + Frases + Voz)
-    document.getElementById('btn-start-protocol').addEventListener('click', () => {
-      audio.init();
-      audio.startHeartbeat(78);
-      showScreen('intro');
+core=new THREE.Group();
+/* Esfera cósmica agrandada (~36% más grande + anillo orbital cósmico) */
+wire=new THREE.Mesh(new THREE.IcosahedronGeometry(1.72,2),new THREE.MeshBasicMaterial({color:0x00f0ff,wireframe:true,transparent:true,opacity:.88}));
+inner=new THREE.Mesh(new THREE.IcosahedronGeometry(.88,1),new THREE.MeshBasicMaterial({color:0x39ff14,wireframe:true,transparent:true,opacity:.85}));
+glow=new THREE.Mesh(new THREE.SphereGeometry(.78,20,20),new THREE.MeshBasicMaterial({color:0x00f0ff,transparent:true,opacity:.18,depthWrite:false}));
+halo=new THREE.Mesh(new THREE.TorusGeometry(2.15,.025,12,72),new THREE.MeshBasicMaterial({color:0xffaa00,transparent:true,opacity:.45}));
+halo.rotation.x=1.1;
+core.add(wire,inner,glow,halo);sc3.add(core);
 
-      // El robot se acerca y luego retrocede dejando espacio
-      targetRobotZ = 4.5;
-      tunnelSpeed = 0.25;
+const rs=()=>{const W=innerWidth,H=innerHeight;R.setSize(W,H,false);cam.aspect=W/H;cam.position.z=Math.max(9,7.6/(W/H));cam.updateProjectionMatrix()};addEventListener('resize',rs);rs();gl=true
+}catch(e){fatal('No se pudo iniciar WebGL.')}
 
-      const phraseEl = document.getElementById('intro-phrase');
-      const optionsEl = document.getElementById('mobility-options');
+/* ---- estado ---- */
+let sinceA=0,autoL=-1,phase='start',cur=null,el=0,dur=45,bre=null,lastS=-1,coach=0,lastEx={id:'',c:''},busy=false,skipI=false,dotOn=false,dotT=0,sp=3,spT=3,cy=0,cyT=0,csc=1.15,cscT=1.15,bk=0;
+let gameScore=0,gameTimer=null,zenAnim=null;
+const px={x:0,y:0};addEventListener('pointermove',e=>{px.x=e.clientX/innerWidth*2-1;px.y=-(e.clientY/innerHeight*2-1)});
+const CFG={start:[0,1.15,2.5],intro:[0,1.3,5],se:[0,.85,3],ch:[0,1.2,7],rv:[0,1.4,9],hb:[0,1.15,4]};
+const ph=p=>{phase=p;document.body.dataset.p=p;const c=CFG[p];cyT=c[0];cscT=c[1];spT=c[2]};
+const show=id=>document.querySelectorAll('.sec').forEach(s=>s.classList.toggle('on',s.id==id));
+const paused=()=>dv.open||dh.open||dc.open||document.hidden;
+function showP(t,ms){const w=$('#pw');w.innerHTML='';const d=document.createElement('div');d.className='ph';d.textContent=t;d.style.setProperty('--d',ms/1e3+'s');w.appendChild(d);ann(t)}
 
-      phraseEl.textContent = "FRENA LA CABEZA. AHORA MANDA EL CUERPO.";
-      audio.speak("Frena la cabeza. Ahora manda el cuerpo.");
+/* ---- intro con separadores budistas y estoicos ---- */
+let skipRes;const skipP=new Promise(r=>skipRes=r);
+$('#skip').onclick=()=>{skipI=true;try{speechSynthesis.cancel()}catch(e){}skipRes()};
+const say=async(t,ms)=>{showP(t,ms);await Promise.race([Promise.all([sleep(ms),speak(t)]),skipP])};
+async function begin(q){ac();if(q){S.sound=false;S.voice=false;uiSnd()}show('none');ph('intro');
+const a=rnd(WISDOM);let b=rnd(WISDOM);while(b===a)b=rnd(WISDOM);
+for(const t of['Frená la cabeza.','Ahora manda el cuerpo.',a.q,b.q,'Vamos a cambiar tu química en 60 segundos.']){if(skipI)break;await say(t,2100+t.length*48)}
+$('#pw').innerHTML='';goSel()}
+$('#bE').onclick=()=>begin(false);$('#bQ').onclick=()=>begin(true);
 
-      setTimeout(() => {
-        targetRobotZ = -1.5; // El robot se repliega suavemente
-        phraseEl.textContent = "VAMOS A CAMBIAR TU QUÍMICA EN 45 SEGUNDOS.";
-        audio.speak("No importa qué te trajo hasta acá. Vamos a cambiar tu química en 45 segundos. Elige tu estado físico.");
-        optionsEl.style.opacity = '1';
-      }, 3200);
-    });
+/* ---- selector ---- */
+function goSel(){autoL=-1;ph('se');show('se');speak('¿Cómo está tu cuerpo ahora? Elegí una opción.');ann('¿Cómo está tu cuerpo ahora?');const f=$('#se .mob');f&&f.focus({preventScroll:true})}
+document.querySelectorAll('#se .mob').forEach(b=>b.onclick=()=>{S.mob=b.dataset.m;save();ac();nextEx()});
 
-    // Selección de movilidad
-    document.querySelectorAll('.card-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        userMobility = btn.getAttribute('data-mobility');
-        launchRandomChallenge();
-      });
-    });
+/* ---- MINI-JUEGOS (Puntos verdes / Disolver pensamientos / Pulso Zen) ---- */
+const BAD_THOUGHTS=['No voy a poder','Todo sale mal','Es mi culpa','No tengo salida','Siempre igual','No alcanza','¿Y si fracaso?','Estoy solo/a','No sirvo','Qué desastre'];
+function updateGameHud(label){if(cur&&cur.type)$('#ct').textContent=label+': '+gameScore}
 
-    // Lanzar reto aleatorio filtrado por movilidad
-    function launchRandomChallenge() {
-      const pool = EXERCISES_DB.filter(ex => ex.mobility.includes(userMobility));
-      const challenge = pool[Math.floor(Math.random() * pool.length)];
+function startMiniGame(ex){
+  gameScore=0;
+  const box=$('#react');
+  box.innerHTML='';
+  box.classList.add('on');
 
-      document.getElementById('ch-discipline').textContent = challenge.discipline;
-      document.getElementById('ch-title').textContent = challenge.title;
-      document.getElementById('ch-desc').textContent = challenge.desc;
-
-      showScreen('challenge');
-
-      // Acelerar pulso sonoro y túnel 3D
-      tunnelSpeed = 0.65;
-      targetRobotZ = -3;
-      coreMat.color.setHex(0x39ff14);
-      audio.startHeartbeat(112);
-      audio.speak(`${challenge.title}. ${challenge.desc} Empieza ahora.`);
-
-      startChallengeTimer(challenge.duration);
-      startFocusDot();
-    }
-
-    function startChallengeTimer(seconds) {
-      clearInterval(timerInterval);
-      let remaining = seconds;
-      const timerEl = document.getElementById('ch-timer');
-      timerEl.textContent = remaining;
-
-      timerInterval = setInterval(() => {
-        remaining--;
-        timerEl.textContent = remaining;
-        if (remaining <= 5 && remaining > 0) {
-          audio.playPulse(440, 0.1);
-        }
-        if (remaining <= 0) {
-          finishChallenge();
-        }
-      }, 1000);
-    }
-
-    // Movimiento continuo del punto visual (captura atención ocular)
-    function startFocusDot() {
-      cancelAnimationFrame(dotAnimId);
-      const dot = document.getElementById('focus-dot');
-      const track = dot.parentElement;
-      let start = performance.now();
-
-      function moveDot(now) {
-        const elapsed = (now - start) / 1000;
-        const maxTravel = track.clientWidth - dot.clientWidth;
-        const pos = ((Math.sin(elapsed * 2.6) + 1) / 2) * maxTravel;
-        dot.style.transform = `translateX(${pos}px)`;
-        dotAnimId = requestAnimationFrame(moveDot);
+  if(ex.type==='reaction'){
+    updateGameHud('NODOS VERDES');
+    const spawn=()=>{
+      if(phase!='ch'||cur!==ex)return;
+      if(paused()){gameTimer=setTimeout(spawn,400);return}
+      const W=innerWidth,H=innerHeight,size=64;
+      const padT=Math.max(190,H*0.23),padB=Math.max(230,H*0.27);
+      const x=20+Math.random()*Math.max(40,W-40-size);
+      const y=Math.min(padT+Math.random()*Math.max(20,H-padT-padB-size),H-padB-size);
+      const b=document.createElement('button');
+      b.className='tg';b.type='button';b.setAttribute('aria-label','Nodo de energía');
+      b.style.left=x+'px';b.style.top=y+'px';
+      b.onclick=()=>{
+        if(!b.isConnected)return;
+        b.remove();gameScore++;updateGameHud('NODOS VERDES');
+        tone(900+Math.min(gameScore,25)*18,.06,.13);
+      };
+      box.appendChild(b);
+      setTimeout(()=>b.remove(),1350);
+      gameTimer=setTimeout(spawn,340+Math.random()*250);
+    };
+    spawn();
+  }
+  else if(ex.type==='dissolve'){
+    updateGameHud('RUIDO DISUELTO');
+    const spawn=()=>{
+      if(phase!='ch'||cur!==ex)return;
+      if(paused()){gameTimer=setTimeout(spawn,400);return}
+      const W=innerWidth,H=innerHeight;
+      const padT=Math.max(190,H*0.23),padB=Math.max(230,H*0.27);
+      const x=16+Math.random()*Math.max(60,W-210);
+      const y=Math.min(padT+Math.random()*Math.max(20,H-padT-padB-54),H-padB-54);
+      const b=document.createElement('button');
+      b.className='thought-orb';b.type='button';
+      b.textContent=rnd(BAD_THOUGHTS);
+      b.style.left=x+'px';b.style.top=y+'px';
+      b.onclick=()=>{
+        if(!b.isConnected||b.classList.contains('pop'))return;
+        b.classList.add('pop');
+        b.textContent='✨ Solo un pensamiento';
+        gameScore++;updateGameHud('RUIDO DISUELTO');
+        tone(660+Math.min(gameScore,20)*22,.12,.14);
+        setTimeout(()=>b.remove(),220);
+      };
+      box.appendChild(b);
+      setTimeout(()=>b.remove(),2200);
+      gameTimer=setTimeout(spawn,620+Math.random()*320);
+    };
+    spawn();
+  }
+  else if(ex.type==='zen'){
+    updateGameHud('SINCRONÍAS ZEN');
+    box.innerHTML='<div id="zen-wrap"><div id="zen-target"></div><button id="zen-pulse" type="button" aria-label="Sincronizar pulso"></button></div>';
+    const orb=$('#zen-pulse');
+    let t0=performance.now(),curSize=40;
+    const loop=now=>{
+      if(phase!='ch'||cur!==ex)return;
+      const cycle=((now-t0)%2400)/2400; // 0..1 cada 2.4s
+      curSize=36+Math.sin(cycle*Math.PI)*134; // llega a 170px pasando por 140px
+      orb.style.width=curSize+'px';orb.style.height=curSize+'px';
+      zenAnim=requestAnimationFrame(loop);
+    };
+    zenAnim=requestAnimationFrame(loop);
+    orb.onclick=()=>{
+      const diff=Math.abs(curSize-140);
+      if(diff<26){
+        gameScore++;updateGameHud('SINCRONÍAS ZEN');
+        tone(528+Math.min(gameScore,15)*30,.18,.18);
+        orb.style.boxShadow='0 0 55px #00f0ff';
+        setTimeout(()=>orb.style.boxShadow='0 0 28px var(--gr)',180);
+      }else{
+        tone(220,.08,.08);
       }
-      dotAnimId = requestAnimationFrame(moveDot);
-    }
+    };
+  }
+}
 
-    function finishChallenge() {
-      clearInterval(timerInterval);
-      cancelAnimationFrame(dotAnimId);
+function stopMiniGame(){
+  clearTimeout(gameTimer);gameTimer=null;
+  cancelAnimationFrame(zenAnim);zenAnim=null;
+  $('#react').innerHTML='';
+  $('#react').classList.remove('on');
+  $('#ch').classList.remove('react');
+}
 
-      completedCount++;
-      localStorage.setItem('netsky_completed', completedCount.toString());
+/* ---- retos ---- */
+const tm=$('#tm'),cu=$('#cu');
+function run(ex){
+  cur=ex;el=0;dur=ex.d;lastS=-1;coach=0;lastEx={id:ex.id,c:ex.c};ph('ch');show('ch');
+  const isGame=!!ex.type;
+  $('#ch').classList.toggle('react',isGame);
+  $('#ct').textContent=CATS[ex.c].toUpperCase();
+  $('#ht').textContent=ex.t;
+  $('#hs').textContent=ex.s;
+  $('#hw').textContent=ex.w||'';
+  cu.textContent='';tm.textContent=ex.d;
+  bre=ex.b?{p:ex.b,l:-1}:null;
+  dotOn=!!ex.dot;
+  $('#trk').hidden=!dotOn;dotT=0;
+  if(bre)stopB();
+  else if(!isGame){const b=BPM[ex.c]||[65,95];beats(b[0],b[1],ex.d)}
+  else stopB();
+  if(isGame){startMiniGame(ex)}
+  speak(ex.t+'. '+ex.s);ann(ex.t+'. '+ex.s)
+}
+function brth(){const[i,h,o,h2]=bre.p,T=i+h+o+h2,t=el%T;let p,k;
+if(t<i){p=0;k=t/i}else if(t<i+h){p=1;k=1}else if(t<i+h+o){p=2;k=1-(t-i-h)/o}else{p=3;k=0}
+bk=k*k*(3-2*k);if(p!=bre.l){bre.l=p;const w=['Inhalá','Sostené','Exhalá','Quedate vacío'][p];cu.textContent=w.toUpperCase();speak(w)}}
+function tick(dt){el+=dt;const rem=Math.max(0,dur-el),s=Math.ceil(rem);
+if(s!=lastS){lastS=s;tm.textContent=s;if(s>0&&s<=3&&!bre)tone(880,.08,.15)}
+$('#bar').style.width=rem/dur*100+'%';if(bre)brth();
+if(dotOn){dotT+=dt*(RM?.6:1);const tr=$('#trk');$('#dot').style.transform='translateX('+(Math.sin(dotT*1.6)+1)/2*(tr.clientWidth-24)+'px)'}
+const r=el/dur;
+if(!bre && !cur.type){
+  if(coach==0&&r>.45){coach=1;const t=rnd(COACH_MID);cu.textContent=t;speak(t)}
+  else if(coach==1&&r>.75){coach=2;const t=rnd(COACH_LATE);cu.textContent=t;speak(t)}
+}
+if(rem<=0)fin(true)}
+function endV(){dotOn=false;bre=null;stopB();stopMiniGame()}
+function fin(ok){
+  const gameType=cur&&cur.type;
+  endV();
+  let m;
+  if(ok){
+    const t=ds(new Date());
+    if(S.last!=t){const y=new Date();y.setDate(y.getDate()-1);S.streak=S.last==ds(y)?S.streak+1:1;S.last=t}
+    S.total++;save();chime();
+    if(gameType==='reaction'&&gameScore>0)m='¡Atrapaste '+gameScore+' nodos verdes! Mente enfocada.';
+    else if(gameType==='dissolve'&&gameScore>0)m='¡Disolviste '+gameScore+' pensamientos intrusivos!';
+    else if(gameType==='zen'&&gameScore>0)m='¡'+gameScore+' sincronías Zen logradas!';
+    else m=S.total==1?'DESBLOQUEASTE SHAKA-MIND':'Listo. Eso fue tuyo.';
+  }else m='Está bien parar. Cuando quieras, seguimos.';
+  hub(ok,m);
+  speak(ok&&S.total==1?'Desbloqueaste Shaka-Mind. Cuando quieras, pedí otro reto.':m);
+}
+function hub(ok,m){
+  ph('hb');show('hb');
+  $('#hm').textContent=m;
+  const w=rnd(WISDOM);
+  $('#hqTag').textContent='SEPARADOR · '+w.t.toUpperCase();
+  $('#hq').textContent=w.q;
+  ann(m+' '+w.q);
+  $('#hst').textContent='Racha: '+S.streak+(S.streak==1?' día':' días')+' · Retos completados: '+S.total;
+  $('#bM').textContent='Modo: '+MN[S.mob]+' · cambiar';$('#enb').hidden=!ok;document.querySelectorAll('#en .btn').forEach(b=>b.classList.remove('sel'));autoL=ok&&S.auto?5:-1;$('#bF').hidden=autoL<0;$('#bF').textContent='⏸ FRENAR (5)';$('#bB').focus({preventScroll:true})
+}
+const en=$('#en');for(let n=1;n<=5;n++){const b=document.createElement('button');b.className='btn a';b.textContent=n;b.setAttribute('aria-label','Energía '+n+' de 5');b.onclick=()=>{S.energy.push({d:ds(new Date()),v:n});S.energy=S.energy.slice(-60);save();en.querySelectorAll('.btn').forEach(x=>x.classList.remove('sel'));b.classList.add('sel')};en.appendChild(b)}
+$('#bM').onclick=goSel;
+async function nextEx(){if(busy)return;busy=true;try{
+let pool=EX.filter(e=>e.m.includes(S.mob)),wantA=sinceA>=4,sub=pool.filter(e=>(e.c=='abs')==wantA),p2=sub.filter(e=>e.id!=lastEx.id&&e.c!=lastEx.c);if(!p2.length)p2=sub.filter(e=>e.id!=lastEx.id);if(!p2.length)p2=sub.length?sub:pool;const ex=rnd(p2);sinceA=ex.c=='abs'?0:sinceA+1;
+show('none');ph('rv');const w=$('#pw');w.innerHTML='';const d=document.createElement('div');d.className='slot';w.appendChild(d);
+if(!RM)for(let i=0;i<3;i++){d.textContent=rnd(sub.length?sub:pool).t;await sleep(260)}
+d.innerHTML='';const sm=document.createElement('small');sm.textContent=CATS[ex.c].toUpperCase();d.appendChild(sm);d.appendChild(document.createTextNode(ex.t));tone(740,.15,.2);
+await sleep(RM?500:900);w.innerHTML='';run(ex)}finally{busy=false}}
+$('#bB').onclick=nextEx;$('#bF').onclick=()=>{autoL=-1;$('#bF').hidden=true};
+const stopEx=()=>{if(phase!='ch')return;endV();speak('Está bien parar. Cuando quieras, seguimos.');S.total>0?hub(false,'Está bien parar. Cuando quieras, seguimos.'):goSel()};
+$('#bP').onclick=stopEx;$('#bD').onclick=()=>{if(phase=='ch')fin(true)};$('#bO').onclick=()=>{if(phase=='ch'){endV();nextEx()}};
+addEventListener('keydown',e=>{if(dv.open||dh.open||dc.open)return;if(e.key=='Escape')stopEx();if(phase=='se'&&'123'.includes(e.key)){S.mob='fum'[+e.key-1];save();nextEx()}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)try{speechSynthesis.cancel()}catch(e){}});
 
-      document.getElementById('stat-count').textContent = completedCount;
-      const modeNames = { full: 'TOTAL', upper: 'TREN SUPERIOR', minimal: 'ENERGÍA MÍNIMA' };
-      document.getElementById('stat-mode').textContent = modeNames[userMobility];
-
-      tunnelSpeed = 0.18;
-      targetRobotZ = 0;
-      coreMat.color.setHex(0x00f0ff);
-      audio.startHeartbeat(85);
-      audio.playSuccessChord();
-      audio.speak("Reto superado. Acabas de cortar el bucle. Pulsa el botón verde si quieres otra descarga.");
-
-      showScreen('hub');
-    }
-
-    // Botones de control de reto y hub
-    document.getElementById('btn-complete-now').addEventListener('click', finishChallenge);
-    document.getElementById('btn-skip-challenge').addEventListener('click', launchRandomChallenge);
-    document.getElementById('btn-random-challenge').addEventListener('click', launchRandomChallenge);
-    document.getElementById('btn-change-mode').addEventListener('click', () => {
-      showScreen('intro');
-    });
-
-    // Control de silencio
-    const btnMute = document.getElementById('btn-mute');
-    btnMute.addEventListener('click', () => {
-      audio.muted = !audio.muted;
-      if (audio.muted) {
-        window.speechSynthesis.cancel();
-        btnMute.textContent = '🔇 VOZ: OFF';
-      } else {
-        btnMute.textContent = '🔊 VOZ: ON';
-      }
-    });
-
-    // Modal de ayuda humana
-    const helpModal = document.getElementById('help-modal');
-    document.getElementById('btn-open-help').addEventListener('click', () => {
-      helpModal.classList.add('open');
-    });
-    document.getElementById('btn-close-help').addEventListener('click', () => {
-      helpModal.classList.remove('open');
-    });
-  </script>
-</body>
-</html>
+/* ---- render ---- */
+let lt=performance.now();
+function fr(ts){requestAnimationFrame(fr);const dt=Math.min(.05,(ts-lt)/1e3||.016);lt=ts;pulse=Math.max(0,pulse-dt*4.5);
+if(phase=='ch'&&!paused())tick(dt);if(phase=='hb'&&autoL>=0&&!paused()){autoL-=dt;$('#bF').textContent='⏸ FRENAR ('+Math.ceil(Math.max(autoL,0))+')';if(autoL<=0){autoL=-1;nextEx()}}
+let v=spT;if(phase=='ch')v=bre?1.8:4+(bpm-60)*.2;if(RM)v*=.45;sp+=(v-sp)*(1-Math.exp(-dt*2));
+if(!gl)return;const zm=cam.position.z-.5;
+for(let i=0;i<NP;i++){let z=pp[i*3+2]+sp*(.7+(i%7)*.09)*dt;if(z>zm)z-=zm+90;pp[i*3+2]=z}pg.attributes.position.needsUpdate=true;
+const k=1-Math.exp(-dt*3);cy+=(cyT-cy)*k;core.position.y=cy;
+const sT=cscT*(bre?.75+.85*bk:1+pulse*.09);csc+=(sT-csc)*(1-Math.exp(-dt*(bre?4:10)));core.scale.setScalar(csc);
+core.rotation.y+=(px.x*.6-core.rotation.y)*k*.6;core.rotation.x+=(-px.y*.45-core.rotation.x)*k*.6;
+wire.rotation.y+=dt*.28;inner.rotation.y-=dt*.48;inner.rotation.z+=dt*.3;halo.rotation.z+=dt*.22;glow.material.opacity=.16+.22*pulse+(bre?.12*bk:0);
+R.render(sc3,cam)}
+ph('start');$('#bE').focus({preventScroll:true});requestAnimationFrame(fr);
+</script></body></html>
