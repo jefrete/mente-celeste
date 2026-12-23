@@ -1,7 +1,8 @@
 <!doctype html>
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>SHAKA-MIND · cortá el bucle</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&display=swap">
+<title>SHAKA-MIND · autorregulación en 60 segundos</title>
 <style>
 :root{--bg:#050508;--cy:#00f0ff;--gr:#39ff14;--am:#ffaa00;--tx:#eaf6ff;--mu:#9fb3c2;
   --padbot:max(18px,env(safe-area-inset-bottom));color-scheme:dark}
@@ -13,10 +14,10 @@ button,select{font-family:inherit}button{cursor:pointer}
 :focus-visible{outline:3px solid var(--am);outline-offset:3px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden}
 #top{position:fixed;top:0;left:0;right:0;z-index:30;display:flex;justify-content:space-between;align-items:center;gap:6px;padding:max(8px,env(safe-area-inset-top)) 12px 16px;background:linear-gradient(var(--bg) 55%,transparent)}
-.brand{color:var(--cy);letter-spacing:.14em;font-size:12px;font-weight:900}
+.brand{color:var(--cy);letter-spacing:.14em;font-size:15px;font-weight:900}
 .tl{display:flex;gap:6px;align-items:center}
 .ico{width:42px;height:42px;border-radius:12px;border:2px solid #ffffff40;background:#ffffff10;color:var(--tx);font-size:18px;display:inline-flex;align-items:center;justify-content:center}
-.help{min-height:42px;max-width:130px;padding:6px 9px;border:0;border-radius:12px;background:var(--am);color:#1a1000;font-weight:800;font-size:10.5px;line-height:1.15}
+.help{min-height:42px;max-width:138px;padding:6px 9px;border:2px solid #ff6b7a;border-radius:12px;background:#d90f26;color:#fff;font-weight:900;font-size:10.5px;line-height:1.15;letter-spacing:.03em;text-transform:uppercase;box-shadow:0 0 16px #d90f2699}
 .sec{position:absolute;inset:0;z-index:20;display:none;flex-direction:column;align-items:center;gap:12px;padding:84px 16px var(--padbot);overflow:auto}
 .sec.on{display:flex}.ctr{justify-content:center}.sp{justify-content:space-between}
 .pn{background:#050508b8;backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);border:1px solid #ffffff14;border-radius:16px;padding:12px 16px;max-width:min(92vw,620px);text-align:center}
@@ -27,8 +28,9 @@ p{margin:6px 0;line-height:1.4}.mu{color:var(--mu);font-size:14px}.tag{color:var
 .btn.a{background:#ffffff12;color:var(--tx);border:2px solid #ffffff40;box-shadow:none}.btn.g{background:var(--gr)}.btn.o{background:var(--am)}.btn.s{min-height:46px;font-size:14px;padding:8px 14px}
 .mob{text-align:left}.mob b{display:block;font-size:17px}.mob span{font-weight:500;font-size:13px;opacity:.85}
 #pw{position:fixed;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;perspective:700px;pointer-events:none}
-.ph{font-weight:900;font-size:clamp(26px,6.5vw,62px);text-align:center;padding:0 20px;max-width:900px;text-shadow:0 0 28px #00f0ff99;animation:z var(--d) cubic-bezier(.2,.7,.3,1) forwards}
-@keyframes z{0%{transform:translateZ(-900px);opacity:0;filter:blur(8px)}25%{opacity:1;filter:blur(0)}80%{opacity:1}100%{transform:translateZ(260px);opacity:0}}
+.ph{font-weight:900;font-size:clamp(24px,6.5vw,58px);line-height:1.2;text-align:center;padding:0;max-width:min(900px,84vw);overflow-wrap:break-word;hyphens:auto;text-shadow:0 0 28px #00f0ff99;animation:z var(--d) cubic-bezier(.2,.7,.3,1) forwards}
+@keyframes z{0%{transform:translateZ(-900px);opacity:0;filter:blur(8px)}25%{opacity:1;filter:blur(0);transform:translateZ(0)}80%{opacity:1}100%{transform:translateZ(70px);opacity:0}}
+.ph.long{font-size:clamp(20px,5.2vw,40px);line-height:1.28}.ph.xl{font-size:clamp(18px,4.5vw,34px);line-height:1.3}
 .slot{text-align:center;font-weight:900;font-size:clamp(26px,6.5vw,56px);padding:0 20px;text-shadow:0 0 24px #39ff1488}.slot small{display:block;font-size:13px;letter-spacing:.2em;color:var(--cy);margin-bottom:8px}
 @media(prefers-reduced-motion:reduce){.ph{animation:f var(--d) ease forwards}@keyframes f{0%{opacity:0}20%,80%{opacity:1}100%{opacity:0}}}
 #skip{display:none;position:fixed;z-index:25;left:50%;bottom:var(--padbot);transform:translateX(-50%)}body[data-p=intro] #skip{display:block}
@@ -37,11 +39,26 @@ p{margin:6px 0;line-height:1.4}.mu{color:var(--mu);font-size:14px}.tag{color:var
 .trk{width:min(88vw,520px);height:34px;border-radius:17px;background:#ffffff0c;border:1px solid #00f0ff40;position:relative}.trk i{position:absolute;top:4px;left:0;width:24px;height:24px;border-radius:50%;background:var(--gr);box-shadow:0 0 18px var(--gr)}
 .cue{min-height:1.4em;font-size:clamp(18px,4vw,26px);font-weight:800;color:var(--gr);text-align:center;text-shadow:0 0 14px #000}
 .big{font-weight:900;font-size:clamp(24px,6.5vw,38px);color:#021014;border:0;border-radius:999px;padding:28px;width:min(88vw,440px);background:linear-gradient(135deg,var(--cy),var(--gr));box-shadow:0 0 40px #00f0ff80,0 0 90px #39ff1440}
-.en .btn{width:44px;min-height:44px;padding:0;border-radius:12px}.en .btn.sel{background:var(--gr);color:#031014}
+
+/* ---- Botones de nivel de energía mejorados ---- */
+#enb{width:min(92vw,460px);background:#ffffff08;border:1px solid #ffffff1a;border-radius:16px;padding:10px 12px}
+.en{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;width:100%}
+.en .btn{width:100%;min-height:54px;padding:6px 2px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:#0d131a;border:2px solid #ffffff26;color:var(--tx);transition:transform .14s,border-color .14s,background .14s,box-shadow .14s}
+.en .btn b{font-size:17px;line-height:1}
+.en .btn span{font-size:10px;font-weight:700;letter-spacing:.02em;color:var(--mu);text-transform:uppercase}
+.en .btn:hover{border-color:var(--cy);transform:translateY(-2px)}
+.en .btn.sel{color:#031014;border-color:transparent;transform:scale(1.04)}
+.en .btn.sel span{color:#031014;opacity:.9}
+.en .btn[data-v="1"].sel{background:#ff6b7a;box-shadow:0 0 18px #ff6b7a88}
+.en .btn[data-v="2"].sel{background:#ffaa00;box-shadow:0 0 18px #ffaa0088}
+.en .btn[data-v="3"].sel{background:#00f0ff;box-shadow:0 0 18px #00f0ff88}
+.en .btn[data-v="4"].sel{background:#7dff6b;box-shadow:0 0 18px #7dff6b88}
+.en .btn[data-v="5"].sel{background:#39ff14;box-shadow:0 0 22px #39ff14aa}
+
 .quote-box{border-left:3px solid var(--am);padding:8px 12px;margin:8px 0;background:#ffaa0010;border-radius:0 10px 10px 0;text-align:left}
 .quote-box small{display:block;color:var(--am);font-size:11px;letter-spacing:.14em;font-weight:800;text-transform:uppercase;margin-bottom:2px}
 dialog{background:#0b0f14;color:var(--tx);border:2px solid var(--am);border-radius:18px;max-width:min(94vw,600px);max-height:88vh;overflow:auto;padding:20px;overscroll-behavior:contain}dialog::backdrop{background:#000c}
-dialog h2{color:var(--am)}.ln{list-style:none;margin:12px 0;padding:0;display:flex;flex-direction:column;gap:8px}.ln li{background:#ffffff0d;border-radius:12px;padding:10px 12px}.ln b{display:block}.ln a{color:var(--cy);font-weight:800;font-size:18px;text-decoration:none}
+dialog h2{color:var(--am)}#dh{border-color:#d90f26}#dh h2{color:#ff4d5e}.ln{list-style:none;margin:12px 0;padding:0;display:flex;flex-direction:column;gap:8px}.ln li{background:#ffffff0d;border-radius:12px;padding:10px 12px}.ln b{display:block}.ln a{color:var(--cy);font-weight:800;font-size:18px;text-decoration:none}
 select{width:100%;min-height:46px;border-radius:12px;background:#111821;color:var(--tx);border:2px solid #ffffff40;padding:8px;font-size:15px}
 label.t{display:flex;align-items:center;gap:10px;margin:10px 0;font-size:15px}label.t input{width:22px;height:22px}
 #fatal{position:fixed;z-index:40;left:16px;right:16px;top:90px;background:#2a0f0f;border:2px solid var(--am);border-radius:14px;padding:14px;text-align:center}
@@ -79,11 +96,29 @@ label.t{display:flex;align-items:center;gap:10px;margin:10px 0;font-size:15px}la
 #zen-target{position:absolute;width:140px;height:140px;border-radius:50%;border:3px dashed var(--cy);box-shadow:0 0 20px #00f0ff44;pointer-events:none}
 #zen-pulse{width:40px;height:40px;border-radius:50%;border:0;background:radial-gradient(circle,#b8ffd0,var(--gr));box-shadow:0 0 28px var(--gr);cursor:pointer;touch-action:manipulation}
 
+/* ---- pantalla de inicio ---- */
+#st{justify-content:space-between;padding-bottom:max(10px,env(safe-area-inset-bottom))}
+.ttl{font-size:clamp(38px,10.5vw,62px)!important;letter-spacing:.04em}
+.lead{font-size:clamp(19px,4.8vw,25px);font-weight:800;color:var(--cy);margin:4px 0}
+.go{margin-top:auto;width:136px;height:136px;min-height:0;border-radius:50%;padding:0;font-size:19px;letter-spacing:.14em;flex:none;
+  box-shadow:0 0 0 6px #00f0ff22,0 0 40px #00f0ff88;animation:gp 2.4s ease-in-out infinite}
+@keyframes gp{50%{box-shadow:0 0 0 12px #00f0ff14,0 0 60px #00f0ffbb}}
+@media(prefers-reduced-motion:reduce){.go{animation:none}}
+.foot{width:min(92vw,520px);display:flex;flex-direction:column;align-items:center;gap:6px}
+.half{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}
+.half .btn{min-height:42px;font-size:13px;padding:6px 8px}
+.legal{font-size:11px;color:var(--mu);text-align:center;margin:2px 0 0;line-height:1.3}
+.credit{font-size:9px;color:#9fb3c280;text-align:center;margin:0}
+@media (max-width:400px){.ico{width:38px;height:38px;font-size:16px}.help{max-width:118px;font-size:9.5px;padding:5px 7px}.brand{font-size:14px}}
 #ch.react #hs,#ch.react #hw,#ch.react .bar,#ch.react #cu{display:none}
 @media (max-width:720px),(pointer:coarse){
   :root{--padbot:calc(max(24px,env(safe-area-inset-bottom)) + 88px)}
   dialog{max-height:calc(100dvh - 96px);padding-bottom:calc(20px + env(safe-area-inset-bottom))}
 }
+/* ---- frase entre ejercicios (tipografía limpia y legible) ---- */
+#hb .pn{margin-block:auto;width:min(92vw,620px)}
+#hb .quote-box{border:1px solid #ffaa0033;background:#ffaa000d;padding:14px 16px;margin:12px 0;border-radius:14px;text-align:center}
+#hq{margin:8px 0 0;font-family:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-style:normal;font-weight:700;font-size:clamp(20px,5.2vw,28px);line-height:1.4;letter-spacing:-0.01em;color:#ffffff;text-wrap:balance;text-shadow:0 2px 12px rgba(0,0,0,0.85)}
 </style></head>
 <body data-p="start">
 <canvas id="c" aria-hidden="true"></canvas><div id="lv" class="sr" role="status" aria-live="polite"></div><div id="pw" aria-hidden="true"></div><div id="react" aria-hidden="true"></div><div id="fatal" hidden></div>
@@ -92,16 +127,18 @@ label.t{display:flex;align-items:center;gap:10px;margin:10px 0;font-size:15px}la
 <button id="bCat" class="ico" aria-label="Explorar categorías y ejercicios" title="Catálogo">📋</button>
 <button id="bS" class="ico" aria-label="Sonido" title="Sonido">🔊</button>
 <button id="bV" class="ico" aria-label="Voz y ajustes" title="Elegir voz">🗣️</button>
-<button id="bH" class="help">HABLAR CON ALGUIEN AHORA</button></div></header>
+<button id="bH" class="help" aria-label="Atención al suicida: hablar con alguien ahora">🆘 ATENCIÓN AL SUICIDA</button></div></header>
 
-<section id="st" class="sec ctr on">
-<div class="pn"><h1>SHAKA-MIND</h1><p>Cortá el bucle. Cuerpo, respiración, neurociencia, sabiduría práctica y mini-juegos en retos de un minuto.</p>
-<p class="mu">Sin destellos. No es terapia ni reemplaza ayuda profesional: si estás mal o en peligro, el botón naranja de arriba está siempre.</p></div>
-<div class="st">
-<button id="bE" class="btn">ENTRAR</button>
-<button id="bCat2" class="btn a s">📋 Elegir por categoría o ejercicio</button>
-<button id="bQ" class="btn a s">Entrar en silencio (sin sonido ni voz)</button>
-<button id="bV2" class="btn a s">🗣️ Elegir voz</button></div></section>
+<section id="st" class="sec on">
+<div class="pn"><h1 class="ttl">SHAKA-MIND</h1><p class="lead">Tu mente se acelera. Vos tomás el control.</p>
+<p class="mu">Retos de 60 segundos de cuerpo, respiración y enfoque para autorregularte justo cuando más lo necesitás.</p></div>
+<button id="bE" class="btn go">ENTRAR</button>
+<div class="foot">
+<button class="btn g s bVol">🌱 VOLVER A DISFRUTAR</button><button class="btn g s bJue">🎲 RULETA</button><button class="btn s bSal">🛟 SALVAVIDAS</button>
+<div class="half"><button id="bV2" class="btn a s">🗣️ Elegir voz</button><button id="bQ" class="btn a s">🔇 Sin sonido</button></div>
+<p class="legal">Algunos ejercicios se inspiran en corrientes sin respaldo científico (constelaciones, PNL). No es terapia ni reemplaza la atención médica o psicológica. Si estás en peligro, usá el botón rojo de arriba.</p>
+<p class="credit">Cabeza 3D: Lee Perry-Smith · Infinite Realities · CC BY 3.0</p>
+</div></section>
 
 <section id="se" class="sec ctr">
 <div class="pn"><h1>¿Cómo está tu cuerpo ahora?</h1><p class="mu">Hacé lo que puedas. Parar siempre está bien.</p></div>
@@ -119,16 +156,15 @@ label.t{display:flex;align-items:center;gap:10px;margin:10px 0;font-size:15px}la
 
 <section id="hb" class="sec sp">
 <div class="pn"><h2 id="hm"></h2>
-<div class="quote-box"><small id="hqTag">SEPARADOR · SABIDURÍA PRÁCTICA</small><p id="hq" style="margin:0;font-size:15px"></p></div>
+<div class="quote-box"><small id="hqTag">SEPARADOR · SABIDURÍA PRÁCTICA</small><p id="hq"></p></div>
 <div id="hst" class="mu"></div></div>
 <div style="display:flex;flex-direction:column;align-items:center;gap:10px">
 <button id="bB" class="big">DAME OTRO RETO</button>
 <div class="row">
-  <button id="bCat3" class="btn a s">📋 Elegir ejercicio</button>
   <button id="bF" class="btn a s" hidden>⏸ FRENAR</button>
 </div>
-<div id="enb" hidden><div class="mu" style="text-align:center;margin-bottom:6px">¿Cómo está tu energía? (opcional)</div><div class="row en" id="en"></div></div>
-<button id="bM" class="btn a s"></button></div></section>
+<div id="enb" hidden><div class="mu" style="text-align:center;margin-bottom:8px;font-weight:700">¿Cómo está tu energía ahora? (opcional)</div><div class="en" id="en"></div></div>
+<button id="bM" class="btn a s"></button><button class="btn g s bVol">🌱 VOLVER A DISFRUTAR</button><button class="btn g s bJue">🎲 RULETA</button><button class="btn s bSal">🛟 SALVAVIDAS</button></div></section>
 <button id="skip" class="btn a s">Saltar intro</button>
 
 <!-- CATÁLOGO POR CATEGORÍA Y EJERCICIO -->
@@ -154,6 +190,11 @@ label.t{display:flex;align-items:center;gap:10px;margin:10px 0;font-size:15px}la
 <form method="dialog"><button class="btn" style="width:100%">Volver</button></form></dialog>
 
 <!-- VOZ Y SONIDO -->
+<dialog id="dj" aria-labelledby="djt"><h2 id="djt"></h2><div id="jb" aria-live="polite" style="text-align:center"></div>
+<form method="dialog" style="margin-top:12px"><button class="btn a" style="width:100%">Cerrar</button></form></dialog>
+<dialog id="dg" aria-labelledby="dgt"><h2 id="dgt" style="color:var(--gr)">Volver a disfrutar</h2>
+<div id="gb" aria-live="polite"></div>
+<form method="dialog" style="margin-top:12px"><button class="btn a" style="width:100%">Cerrar</button></form></dialog>
 <dialog id="dv" aria-labelledby="dvt"><h2 id="dvt" style="color:var(--cy)">Voz y sonido</h2>
 <label for="vsel" class="mu">Voz <span id="vcount"></span></label>
 <select id="vsel"></select>
@@ -170,6 +211,7 @@ label.t{display:flex;align-items:center;gap:10px;margin:10px 0;font-size:15px}la
 <form method="dialog" style="margin-top:12px"><button class="btn" style="width:100%">Listo</button></form></dialog>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
 <script>
 const $=s=>document.querySelector(s),sleep=ms=>new Promise(r=>setTimeout(r,ms)),rnd=a=>a[Math.random()*a.length|0],cl=(v,a,b)=>Math.max(a,Math.min(b,v));
 const RM=matchMedia('(prefers-reduced-motion:reduce)').matches,KEY='shakamind.v3';
@@ -181,6 +223,7 @@ const ds=d=>d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
 const CATS={
   cue:'Cuerpo y activación',
   res:'Respiración',
+  con:'Conductismo práctico',
   men:'Atención y mente',
   jue:'Juegos de enfoque',
   ves:'Equilibrio y vestibular',
@@ -192,26 +235,68 @@ const CATS={
   abs:'Absurdo que distrae',
   pnl:'PNL',
   est:'Estoicismo práctico',
-  dep:'Salir del pozo'
+  dep:'Salir del pozo',
+  dis:'Volver a disfrutar',
+  sis:'Vínculos (inspirado en constelaciones)',
+  rep:'Reprogramar hábitos',
+  coa:'Coaching',
+  pre:'Presencia',
+  mod:'Psicología actual'
 };
-const BPM={cue:[60,110],men:[60,90],jue:[75,105],ves:[60,72],som:[60,68],vag:[60,65],act:[60,70],coo:[72,104],voz:[60,68],abs:[70,100],pnl:[60,70],est:[60,66],dep:[60,80]};
+const BPM={sis:[60,75],rep:[60,75],coa:[60,75],pre:[60,75],mod:[60,75],dis:[60,75],cue:[60,110],con:[65,85],men:[60,90],jue:[75,105],ves:[60,72],som:[60,68],vag:[60,65],act:[60,70],coo:[72,104],voz:[60,68],abs:[70,100],pnl:[60,70],est:[60,66],dep:[60,80]};
 const MN={f:'Movilidad completa',u:'Tren superior / silla',m:'Energía mínima / piso'};
 
-/* ---- SEPARADORES: MENSAJES BUDISTAS Y ESTOICOS ---- */
+/* ---- SEPARADORES: MENSAJES BUDISTAS Y ESTOICOS (ampliados y sin repetición) ---- */
 const WISDOM=[
-  {t:'Budismo · Impermanencia (Anicca)',q:'«Todo lo que surge tiene la naturaleza de cesar. Esta tormenta mental también está de paso.»'},
+  {t:'Para volver de a poco',q:'No hace falta tener ganas para empezar. A veces las ganas llegan después.'},
+  {t:'Para volver de a poco',q:'Hoy no tenés que arreglar tu vida. Alcanza con un paso.'},
+  {t:'Para volver de a poco',q:'Lo que sentís es real, y no es todo lo que sos.'},
+  {t:'Para volver de a poco',q:'Descansar no es fallar.'},
+  {t:'Para volver de a poco',q:'Si hoy solo pudiste con poco, ese poco cuenta.'},
+  {t:'Para volver de a poco',q:'Pedir compañía no es ser una carga.'},
+  {t:'Para volver de a poco',q:'Disfrutar puede volver de a ratitos. Prestales atención.'},
+  {t:'Para volver de a poco',q:'No compares tu día gris con la vidriera de otros.'},
+  {t:'Para volver de a poco',q:'Tratate como tratarías a alguien que querés.'},
+  {t:'Para volver de a poco',q:'Un mal día no borra lo que ya avanzaste.'},
+  {t:'Para volver de a poco',q:'Podés hacerlo sin entusiasmo. Igual vale.'},
+  {t:'Para volver de a poco',q:'La mente cansada habla en «siempre» y «nunca». Buscá un «a veces».'},
+  {t:'Presencia · Impermanencia (Anicca)',q:'«Todo lo que surge tiene la naturaleza de cesar. Esta tormenta mental también está de paso.»'},
   {t:'Estoicismo · Marco Aurelio',q:'«Tienes poder sobre tu mente, no sobre los acontecimientos externos. Date cuenta de esto y encontrarás fuerza.»'},
-  {t:'Budismo · Atención Plena',q:'«El dolor es inevitable; el sufrimiento es la historia que la mente construye alrededor del dolor.»'},
+  {t:'Presencia · Atención Plena',q:'«El dolor es inevitable; el sufrimiento es la historia que la mente construye alrededor del dolor.»'},
   {t:'Estoicismo · Séneca',q:'«Sufrimos más a menudo en la imaginación que en la realidad.»'},
-  {t:'Budismo · Zen',q:'«Cuando camines, camina. Cuando respires, respira. No le des alojamiento al pensamiento que ya pasó.»'},
+  {t:'Presencia · Zen',q:'«Cuando camines, camina. Cuando respires, respira. No le des alojamiento al pensamiento que ya pasó.»'},
   {t:'Estoicismo · Epicteto',q:'«No son las cosas las que nos perturban, sino nuestra opinión sobre las cosas.»'},
-  {t:'Budismo · Compasión (Metta)',q:'«Háblate hoy con la misma paciencia con la que sostendrías a un amigo cansado.»'},
+  {t:'Presencia · Compasión (Metta)',q:'«Háblate hoy con la misma paciencia con la que sostendrías a un amigo cansado.»'},
   {t:'Estoicismo · Amor Fati',q:'«No pidas que las cosas pasen como deseas; trabaja con lo que hay frente a ti ahora mismo.»'},
-  {t:'Budismo · Desapego',q:'«Eres el cielo vasto; los pensamientos oscuros son solo nubes cruzando por un rato.»'},
+  {t:'Presencia · Desapego',q:'«Eres el cielo vasto; los pensamientos oscuros son solo nubes cruzando por un rato.»'},
   {t:'Estoicismo · Ciudadela Interior',q:'«En ningún lugar encuentra el ser humano un retiro más tranquilo que en su propia atención presente.»'},
-  {t:'Budismo · El Segundo Dardo',q:'«La vida lanza el primer dardo; no lances tú el segundo juzgándote por cómo te sientes.»'},
-  {t:'Estoicismo · Acción Presente',q:'«Nadie sale del pozo de un salto. Se sale dominando los próximos sesenta segundos.»'}
+  {t:'Presencia · El Segundo Dardo',q:'«La vida lanza el primer dardo; no lances tú el segundo juzgándote por cómo te sientes.»'},
+  {t:'Estoicismo · Acción Presente',q:'«Nadie sale del pozo de un salto. Se sale dominando los próximos sesenta segundos.»'},
+  {t:'Estoicismo · Marco Aurelio',q:'«La mejor venganza contra lo que te abruma es no parecerte a ello: mantén tu eje.»'},
+  {t:'Estoicismo · Séneca',q:'«No es que tengamos poco tiempo para vivir, sino que perdemos mucho rumiando lo que no controlamos.»'},
+  {t:'Estoicismo · Epicteto',q:'«Primero dite a ti mismo qué quieres ser; luego haz lo que tengas que hacer ahora mismo.»'},
+  {t:'Estoicismo · Marco Aurelio',q:'«Concéntrate cada minuto en hacer lo que tienes delante con dignidad, precisión y calma.»'},
+  {t:'Estoicismo · Musonio Rufo',q:'«Si logras algo bueno con esfuerzo, el esfuerzo pasa rápido y el bien permanece.»'},
+  {t:'Estoicismo · Séneca',q:'«La mente ansiosa vive en el futuro; tráela de vuelta al único lugar donde puedes actuar: hoy.»'},
+  {t:'Estoicismo · Marco Aurelio',q:'«El impedimento para la acción hace avanzar la acción. Lo que se interpone en el camino se convierte en el camino.»'},
+  {t:'Estoicismo · Epicteto',q:'«Ningún gran cambio ocurre de repente; empieza por el movimiento más pequeño que esté a tu alcance.»'},
+  {t:'Estoicismo · Séneca',q:'«Mientras pospones la acción esperando sentirte mejor, la vida sigue pasando. Actúa primero.»'},
+  {t:'Estoicismo · Marco Aurelio',q:'«Si te angustia algo externo, no es eso lo que te perturba, sino tu juicio sobre ello. Y borrar ese juicio está en tu poder.»'}
 ];
+
+/* Pool sin repetición para las frases */
+let wisdomPool=[];
+let lastWisdomQ='';
+function nextWisdom(){
+  if(!wisdomPool.length){
+    wisdomPool=WISDOM.filter(w=>w.q!==lastWisdomQ);
+    if(!wisdomPool.length)wisdomPool=[...WISDOM];
+  }
+  const idx=Math.floor(Math.random()*wisdomPool.length);
+  const chosen=wisdomPool.splice(idx,1)[0];
+  lastWisdomQ=chosen.q;
+  return chosen;
+}
 
 /* ---- FRASES DE COACHING AMPLIADAS ---- */
 const COACH_MID=[
@@ -231,7 +316,7 @@ const COACH_LATE=[
 
 const E=(c,t,m,d,s,o={})=>({c,t,m,d,s,id:t,...o});
 
-/* ---- BASE COMPLETA DE EJERCICIOS (89 retos en 14 categorías) ---- */
+/* ---- BASE COMPLETA DE EJERCICIOS ---- */
 const EX=[
 // 1. CUERPO Y ACTIVACIÓN (15)
 E('cue','Sentadillas explosivas','f',40,'Pies al ancho de los hombros. Bajá y subí rápido, sin pensar. Contá en voz alta.'),
@@ -250,48 +335,55 @@ E('cue','Estirate como gato','fum',35,'Estirá los brazos al cielo, arqueá la e
 E('cue','Manos calientes','um',30,'Frotá las manos fuerte diez segundos y apoyalas sobre los ojos cerrados. Sentí el calor.'),
 E('cue','Agua fría en la cara','fum',45,'Agua bien fría en muñecas y cara por treinta segundos. Activa el nervio vago y te ancla al presente.'),
 
-// 2. MINI-JUEGOS DE ENFOQUE Y DESPEJE MENTAL (3)
+// 2. CONDUCTISMO PRÁCTICO (6 nuevos)
+E('con','Activación antes que motivación','fu',40,'No esperes tener ganas para moverte: la acción genera la emoción. Levantate ya, ordená un objeto cercano y volvé.'),
+E('con','Cadena ABC en voz alta','fum',45,'Identificá en voz alta: qué disparó tu estado (A), qué hiciste o pensaste (B), y qué conducta distinta vas a elegir ahora (C).'),
+E('con','Control de estímulos inmediato','fu',40,'Mirá tu entorno y sacá de tu vista el objeto o pantalla que alimenta el bucle. Dejá a mano algo útil como un vaso de agua.'),
+E('con','Conducta incompatible','fum',35,'No podés estar tenso y relajado a la vez: abrí las palmas hacia arriba, soltá la mandíbula y bajá los hombros mientras exhalás.'),
+E('con','Micro-refuerzo inmediato','fum',35,'Completá una tarea mínima de diez segundos (estirar, tomar agua, ordenar un papel) y decite en voz alta: «Hecho, cumplí».'),
+E('con','Exposición breve al malestar','fum',40,'Quedate quieto observando la incomodidad física en el cuerpo sin escapar ni distraerte. Notá que sube como una ola y empieza a bajar sola.'),
+
+// 3. MINI-JUEGOS DE ENFOQUE Y DESPEJE MENTAL (3)
 E('jue','Reacción rápida (Puntos verdes)','fum',30,'Tocá todos los nodos verdes que aparezcan. Cuantos más, mejor. No pienses, el cuerpo decide.',{type:'reaction'}),
 E('jue','Disolver el ruido mental','fum',35,'Tocá las esferas ámbar con pensamientos intrusivos para disolverlas antes de que llenen la pantalla.',{type:'dissolve'}),
 E('jue','Pulso Zen (Sincronía)','fum',35,'Tocá el núcleo verde justo cuando alcance el anillo cian punteado. Respirá y encontrá el ritmo.',{type:'zen'}),
 
-// 3. NEUROCIENCIA VESTIBULAR Y EQUILIBRIO (4)
+// 4. NEUROCIENCIA VESTIBULAR Y EQUILIBRIO (4)
 E('ves','Equilibrio en un pie','f',35,'Parate sobre un solo pie con los brazos abiertos. Si te sentís firme, cerrá los ojos cinco segundos y volvé a abrirlos.'),
 E('ves','Reflejo vestíbulo-ocular','fum',40,'Fijá la mirada en el núcleo 3D del centro y girá la cabeza lentamente de izquierda a derecha sin despegar los ojos del centro.'),
 E('ves','Caminata talón-punta','f',40,'Caminá en línea recta poniendo el talón de un pie pegado a la punta del otro, como en la cuerda floja. Mirá al frente.'),
 E('ves','Inclinación con eje','fu',35,'Sentado o de pie, incliná el torso suavemente hacia un lado y hacia el otro sintiendo cómo cambia el peso y tu centro de gravedad.'),
 
-// 4. TERAPIA SOMÁTICA Y LIBERACIÓN MIOFASCIAL (4)
+// 5. TERAPIA SOMÁTICA Y LIBERACIÓN MIOFASCIAL (4)
 E('som','Liberación de mandíbula','fum',40,'Con las yemas de los dedos hacé círculos firmes en las mejillas y sienes. Dejá caer la mandíbula entreabierta y soltá la lengua del paladar.'),
 E('som','Sonido somático Voo','fum',45,'Apoyá una mano en el pecho, inhalá profundo y exhalá vibrando un sonido grave «VOOOO» hasta quedarte sin aire. Sentí vibrar el esternón.'),
 E('som','Caída de hombros consciente','fum',35,'Subí los hombros hasta las orejas inhalando fuerte, sostené tres segundos y dejalos caer de golpe exhalando por la boca.'),
 E('som','Escaneo de apoyo','fum',45,'Sentí los puntos exactos donde tu cuerpo toca el piso o la silla: talones, muslos, espalda. Dejá que el peso caiga hacia abajo.'),
 
-// 5. TEORÍA POLIVAGAL Y NERVIO VAGO (4)
+// 6. TEORÍA POLIVAGAL Y NERVIO VAGO (4)
 E('vag','Mirada lateral Rosenberg','fum',45,'Con la cabeza quieta mirando al frente, llevá solo los ojos al extremo derecho hasta que aparezca un bostezo o suspiro. Después al izquierdo.'),
 E('vag','Masaje auricular vagal','fum',40,'Con el dedo índice masajeá suavemente el hueco interno de ambas orejas (la concha auricular) en círculos lentos mientras exhalás largo.'),
 E('vag','Giro cervical panorámico','fu',40,'Girá lentamente la cabeza hacia atrás por encima del hombro derecho mirando el entorno, volvé al centro y repetí hacia la izquierda.'),
 E('vag','Abrazo de mariposa','fum',45,'Cruzá los brazos sobre el pecho, manos bajo las clavículas, y alterná golpecitos suaves izquierda-derecha al ritmo de tu respiración.'),
 
-// 6. TERAPIA DE ACEPTACIÓN Y COMPROMISO — ACT (4)
+// 7. TERAPIA DE ACEPTACIÓN Y COMPROMISO — ACT (3)
 E('act','Prefijo de defusión','fum',40,'Tomá el pensamiento que te molesta y decilo en voz alta empezando con: «Estoy teniendo el pensamiento de que...». Notá la distancia.'),
-E('act','Cantá tu preocupación','fum',35,'Agarrá esa frase pesada de tu cabeza y cantala en voz alta con la melodía del «Feliz Cumpleaños» hasta quitarle seriedad.'),
 E('act','Hojas en el arroyo','fum',45,'Imaginá un arroyo tranquilo. Cada pensamiento que aparezca ponelo sobre una hoja y mirá cómo la corriente se lo lleva sin seguirlo.'),
 E('act','Brújula de valores','fum',45,'Más allá de cómo te sentís hoy: ¿qué clase de persona querés ser en los próximos cinco minutos? Elegí una acción mínima coherente con eso.'),
 
-// 7. GIMNASIA CEREBRAL Y COORDINACIÓN CRUZADA (4)
+// 8. GIMNASIA CEREBRAL Y COORDINACIÓN CRUZADA (4)
 E('coo','Codo a rodilla cruzado','fu',40,'De pie o sentado, tocá la rodilla izquierda con el codo derecho y luego al revés, alternando al ritmo del pulso.'),
 E('coo','Círculo y cuadrado','fum',35,'Dibujá en el aire un círculo continuo con la mano derecha mientras con la izquierda dibujás un cuadrado al mismo tiempo.'),
 E('coo','Puño, palma, filo','fum',40,'Sobre una mesa o tus muslos, golpeá alternando puño cerrado, palma abierta y canto de la mano cada vez más rápido.'),
 E('coo','Nariz y oreja','fum',35,'Con la mano derecha tocate la nariz y con la izquierda la oreja derecha. Aplaudi y cambiá de lado sin equivocarte.'),
 
-// 8. NEUROACÚSTICA Y VOCALIZACIÓN (4)
+// 9. NEUROACÚSTICA Y VOCALIZACIÓN (4)
 E('voz','Zumbido de abeja (Bhramari)','fum',45,'Tapate suavemente los oídos con los pulgares, inhalá profundo y exhalá haciendo un zumbido grave «MMMM» continuo.'),
 E('voz','Lectura al revés','fum',40,'Elegí una frase cualquiera y decila en voz alta palabra por palabra desde el final hasta el principio.'),
 E('voz','Nota grave ancla','fum',40,'Inhalá por la nariz y emití una vocal «O» bien grave y estable, siguiendo el tono grave del audio.'),
 E('voz','Trabalenguas veloz','fum',35,'Repetí en voz alta lo más rápido que puedas: «Tres tristes tigres tragaban trigo en un trigal» hasta que salga limpio.'),
 
-// 9. RESPIRACIÓN Y CONTROL AUTONÓMICO (7)
+// 10. RESPIRACIÓN Y CONTROL AUTONÓMICO (7)
 E('res','Suspiro fisiológico','fum',45,'Inhalá por la nariz y sumá un sorbito más de aire. Soltá todo despacio por la boca.',{b:[3,0,6,0]}),
 E('res','Coherencia cardíaca','fum',60,'Cinco segundos adentro, cinco afuera. Seguí el núcleo: se expande y se contrae.',{b:[5,0,5,0]}),
 E('res','Respiración cuadrada','fum',48,'Inhalá cuatro, sostené cuatro, exhalá cuatro, quedate vacío cuatro. Sin forzar.',{b:[4,4,4,4],w:'Si te mareás o te angustia, volvé a respirar normal.'}),
@@ -300,17 +392,16 @@ E('res','Apnea de reinicio','fum',35,'Inhalá profundo, soltá todo el aire y ag
 E('res','Exhalación larga','um',50,'Inhalá cuatro, exhalá largo seis y descansá dos. Cada exhalación te baja las revoluciones.',{b:[4,0,6,2],w:'Si sentís mareo o angustia, volvé a respirar normal.'}),
 E('res','Respiración rápida','m',30,'Sentado o acostado: respiraciones cortas y rápidas por la nariz con el abdomen. Después exhalá largo y soltá.',{b:[1,0,1,0],w:'Solo sentado o acostado. Nunca en el agua ni manejando.'}),
 
-// 10. ATENCIÓN Y NEUROCIENCIA VISUAL (8)
+// 11. ATENCIÓN Y NEUROCIENCIA VISUAL (7)
 E('men','Seguí el punto','fum',45,'Seguí el punto verde solo con los ojos, la cabeza quieta. Respirá lento.',{dot:1}),
 E('men','Visión panorámica','fum',35,'Fijá la vista en un punto y percibí las esquinas sin mover los ojos. Notá cómo se sueltan los hombros.'),
 E('men','Parpadeo consciente','fum',45,'Cerrá los ojos tres segundos, abrilos, mirá un punto lejano tres segundos. Repetí diez veces.'),
 E('men','Cinco, cuatro, tres, dos, uno','fum',45,'Nombrá en voz alta cinco cosas que ves, cuatro que tocás, tres que oís, dos que olés y una que saboreás.'),
 E('men','De siete en siete','fum',45,'Contá hacia atrás desde cien, de a siete. Si te perdés, empezá de nuevo sin enojarte.'),
 E('men','Conteo inverso de alto estrés','fum',35,'En voz alta, restá de 7 en 7 empezando desde 300 (300, 293, 286...) lo más rápido posible mientras seguís el punto.',{dot:1}),
-E('men','Una letra, mil cosas','fum',40,'Elegí una letra y nombrá en voz alta todos los animales, comidas o países que empiecen con ella.'),
 E('men','Cazador de colores','fum',40,'Mirá alrededor y contá en voz alta todo lo azul que veas. Después todo lo redondo.'),
 
-// 11. ABSURDO Y MICRO-ACCIONES (13)
+// 12. ABSURDO Y MICRO-ACCIONES (13)
 E('abs','Pato gigante','fum',30,'Decí en voz alta tres usos para un pato gigante. Cuanto más ridículos, mejor.'),
 E('abs','Relator de fútbol','fum',40,'Narrá lo que estás haciendo como relator argentino. ¡Y la taza queda picando en el área!'),
 E('abs','Documental de animales','fum',35,'Describí tu cuarto como narrador de documental, en voz baja y solemne: «aquí habita la media solitaria».'),
@@ -325,7 +416,7 @@ E('abs','Cambio de lugar','fu',40,'Levantate y andá a otra habitación o a una 
 E('abs','Diez cosas','fu',45,'Agarrá diez objetos fuera de lugar y llevalos a donde van. Contalos en voz alta.'),
 E('abs','Llama de gratitud','fum',45,'Mandale un mensaje a alguien con tres cosas específicas por las que le agradecés hoy. Aunque no las sientas ahora, escribilas.'),
 
-// 12. PNL — PROGRAMACIÓN NEUROLINGÜÍSTICA (7)
+// 13. PNL — PROGRAMACIÓN NEUROLINGÜÍSTICA (7)
 E('pnl','Ancla de fuerza','fum',45,'Recordá un momento en que te sentiste fuerte. Mirá qué veías, qué oías. Apretá pulgar con índice mientras lo sentís: esa es tu ancla.'),
 E('pnl','Cambiá la película','fum',45,'Imaginá tu pensamiento como una imagen. Alejala, bajale el brillo, ponela en blanco y negro y achicala al tamaño de un sello. Notá qué cambia.'),
 E('pnl','Voz de dibujito','fum',40,'Escuchá esa frase que se repite en tu cabeza. Ahora decila en voz alta con voz de dibujito animado, rápida y chillona.'),
@@ -334,7 +425,7 @@ E('pnl','Tercera posición','fum',45,'Imaginá la escena desde afuera, como si l
 E('pnl','Tu yo de dentro de seis meses','fum',45,'Verte dentro de seis meses con un poco más de energía. Mirá qué hacés, qué escuchás. Traé un detalle al presente.'),
 E('pnl','Interrumpí el patrón','fu',35,'Cambiá el cuerpo ya: pararte, cabeza arriba, hombros atrás y una sonrisa exagerada diez segundos. El cerebro lee el cuerpo.'),
 
-// 13. ESTOICISMO PRÁCTICO (9)
+// 14. ESTOICISMO PRÁCTICO (9)
 E('est','Lo que sí depende de mí','fum',45,'Nombrá una cosa que depende de vos hoy y una que no. Soltá la segunda con una exhalación larga. Después hacé la primera.'),
 E('est','Pensamiento, no hecho','fum',40,'Decí en voz alta: esto es un pensamiento, no un hecho. Ahora nombrá un movimiento chiquito que puedas hacer ya.'),
 E('est','Corte de rumia','fum',30,'Decí en voz alta: «Este pensamiento es solo electricidad en mi cerebro, no una orden». Respirá profundo tres veces.'),
@@ -345,7 +436,60 @@ E('est','Enfoque de trinchera','fum',35,'Olvidá el año que viene y olvidá ma�
 E('est','Premeditatio malorum','fum',45,'Imaginá el peor escenario posible. Ahora preguntate: «¿Seguiría vivo? ¿Podría actuar?». La respuesta casi siempre es sí. Entonces actuá.'),
 E('est','Memento mori + acción','fum',45,'Pensá: «Podría ser mi último mes». Ahora: «¿Qué haría diferente hoy?». Elegí esa acción y hacela en los próximos diez minutos.'),
 
-// 14. SALIR DEL POZO (8)
+// 15. SALIR DEL POZO (10 — incluye 2 conductistas)
+E('dis','Tu canción','fum',60,'Poné una canción que antes te gustaba. No hace falta que te emocione: solo escuchala y buscá un instrumento.'),
+E('dis','Ducha con atención','fu',60,'Andá a lavarte la cara o a ducharte. Sentí la temperatura, el olor del jabón, el agua en la nuca.'),
+E('dis','Sabor lento','fum',45,'Comé o tomá algo que te guste, despacio. Nombrá dos cosas del sabor.'),
+E('dis','Vuelta a la manzana','f',60,'Calzate y salí hasta la puerta. Si podés, seguí hasta la esquina. Buscá tres colores distintos.'),
+E('dis','Cazar algo lindo','fum',45,'Mirá alrededor o por la ventana y encontrá algo lindo: una planta, una sombra, un perro. Quedate mirándolo.'),
+E('dis','Manos ocupadas','fum',60,'Dibujá, regá una planta, ordená cinco cosas o cociná algo simple. Vale hacerlo mal.'),
+E('dis','Plan con fecha','fum',60,'Pensá en alguien y proponé algo chico con día: «¿tomamos unos mates el sábado?». Escribilo ahora.'),
+E('dis','Antes me gustaba','fum',45,'Recordá algo que disfrutabas. ¿Cuál sería su versión de cinco minutos? Decidí cuándo la vas a probar.'),
+E('dis','Sol en la cara','fu',60,'Si es de día, buscá sol o luz natural. Cerrá los ojos, sin mirar al sol, y sentí el calor.'),
+E('dis','Favor chiquito','fum',45,'Hacé algo amable: agradecé, saludá a un vecino, mimá a una mascota. Fijate qué sentís después.'),
+E('sis','Mi lugar','fum',45,'Imaginá a tu gente como objetos sobre la mesa. ¿Dónde te ponés? Mové tu objeto a un lugar más cómodo. Es solo una imagen, no una verdad.'),
+E('sis','Lo que es mío','fum',45,'Pensá en un peso que cargás. Preguntate: ¿qué parte me toca y qué parte no puedo resolver yo?'),
+E('sis','Gracias y límite','fum',45,'Sin llamar a nadie, decí: «gracias por lo que me sirvió; lo que no me sirve, no tengo que repetirlo».'),
+E('rep','Si pasa, hago','fum',45,'Armá una frase: «cuando me quiera quedar en la cama, primero apoyo los pies en el piso». Repetila y probala.'),
+E('rep','Frase creíble','fum',45,'Cambiá «no puedo con nada» por algo que sí te creas: «hoy me cuesta, y puedo hacer una cosa».'),
+E('rep','Ensayo mental','fum',45,'Imaginá paso a paso cómo empezás una tarea chica, incluso el obstáculo y cómo seguís. Después hacé el primer paso.'),
+E('coa','Del 1 al 10','fum',45,'Puntuá cómo va tu día. ¿Qué lo subiría apenas un punto?'),
+E('coa','Lo que depende de mí','fum',45,'Nombrá un problema. Decí una cosa que depende de vos y una que no. Elegí la primera.'),
+E('coa','Próximo paso','fum',45,'Completá en voz alta: «hoy voy a ___, a las ___, y le voy a contar a ___».'),
+E('pre','Solo esta respiración','fum',45,'Seguí una sola respiración, de principio a fin. Si te vas, volvés. Volver es el ejercicio.'),
+E('pre','Todo pasa','fum',45,'Notá una sensación y observá cómo cambia, sin empujarla ni retenerla.'),
+E('pre','Deseo amable','fum',45,'Decí despacio: «que esté en paz, que esté a salvo». Después deseáselo a otra persona.'),
+E('pnl','Ancla de calma','fum',45,'Recordá un momento tranquilo y juntá pulgar con índice mientras lo recordás. Usá el gesto como recordatorio.'),
+E('pnl','Bajar el volumen','fum',45,'Imaginá tu voz crítica con voz de dibujito y cada vez más bajita.'),
+E('mod','Valores en acción','fum',45,'Elegí algo que te importa: cariño, curiosidad, cuidado. Hacé un gesto de 30 segundos en esa dirección.'),
+E('mod','Compasión','fum',45,'¿Qué le dirías a un amigo que se siente así? Decítelo a vos, con ese tono.'),
+E('mod','Hora de preocuparse','fum',45,'Anotá la preocupación y dejala para un rato de quince minutos más tarde. Ahora volvé a lo que hacías.'),
+E('mod','Saborear','fum',45,'Elegí algo agradable y quedate veinte segundos notándolo, sin apurarte al siguiente estímulo.'),
+E('mod','Pensamiento, no hecho','fum',45,'Decí: «estoy teniendo el pensamiento de que…» y completalo. Notá la distancia.'),
+E('sis','Mi red','fum',45,'Nombrá tres personas, lugares o grupos que te sostienen. ¿A cuál podés acercarte un poco esta semana?'),
+E('sis','Herencia buena','fum',45,'Pensá en algo bueno que aprendiste de alguien de tu familia u otra persona. Usalo hoy en algo chico.'),
+E('sis','Silla vacía amable','fum',45,'Imaginá en una silla a alguien que te quiso bien. ¿Qué te diría hoy?'),
+E('rep','Señal visible','fum',45,'Dejá a la vista algo que te invite a moverte: las zapatillas, un libro, la guitarra.'),
+E('rep','Un freno menos','fum',45,'Elegí algo que querés hacer y sacale un obstáculo ahora: prepará la ropa o la taza.'),
+E('rep','Sumar al hábito','fum',45,'Pegá algo nuevo a algo que ya hacés: «después de lavarme los dientes, abro la ventana».'),
+E('coa','Ya pudiste','fum',45,'Recordá un momento difícil que atravesaste. ¿Qué te ayudó y qué de eso podés usar hoy?'),
+E('coa','Mañana un poco mejor','fum',45,'Si mañana fuera apenas mejor, ¿qué notarías primero? Hacé hoy un adelanto de eso.'),
+E('coa','A quién le aviso','fum',45,'Elegí un objetivo mínimo y pensá quién puede acompañarte. Mandale dos líneas.'),
+E('pre','Caminar notando','fum',45,'Caminá unos pasos lentos. Sentí el talón, la planta, los dedos.'),
+E('pre','Mente de primera vez','fum',45,'Mirá un objeto común como si nunca lo hubieras visto. Descubrí tres detalles.'),
+E('pre','Soltar el puño','fum',45,'Apretá la mano, sostené un momento y abrila despacio. Probá aflojar así una exigencia.'),
+E('pnl','Otro encuadre','fum',45,'Pensá en un problema y preguntate: ¿de qué otra forma se podría mirar, sin negar que cuesta?'),
+E('pnl','Postura de prueba','fum',45,'Parate o sentate como cuando tenés un poco más de ganas. Probalo un minuto y observá.'),
+E('mod','Semáforo del cuerpo','fum',45,'¿Estás acelerado, apagado o en calma? Elegí: respirar lento, moverte un poco o seguir como estás.'),
+E('mod','Surfear la ola','fum',45,'Notá las ganas de abandonar o encerrarte como una ola: sube, llega al pico y baja. Respirá mientras tanto.'),
+E('mod','Parte y todo','fum',45,'Decí: «una parte mía no quiere nada, y otra abrió esta app». Dejá que la segunda elija un paso.'),
+E('mod','Gusto y logro','fum',45,'Elegí una actividad de hoy. Puntuá de 0 a 10 cuánto gusto y cuánto logro te dio.'),
+E('sis','Árbol de fuerzas','fum',45,'Nombrá una fuerza que viste en alguien cercano. Buscá un rastro de ella en vos.'),
+E('rep','Versión mini','fum',45,'Achicá una tarea hasta que dé casi risa: un plato, un renglón. Hacé esa.'),
+E('coa','Tu director técnico','fum',45,'Hablate como un buen DT en el entretiempo: algo que salió, algo para probar.'),
+E('pre','Sonidos','fum',45,'Escuchá el sonido más lejano y después el más cercano, sin ponerles nota.'),
+E('pnl','Palabra motor','fum',45,'Elegí una palabra que te dé un empujoncito. Decila parándote o estirándote.'),
+E('mod','Acción opuesta','fum',45,'Si el ánimo pide esconderte, hacé un gesto contrario y chico: abrí la cortina o contestá un hola.'),
 E('dep','El paso más chico','fum',40,'Elegí lo más pequeño posible: tomar agua, abrir una ventana, ponerte medias. Hacelo ahora aunque no tengas ganas.'),
 E('dep','Luz y aire','fu',45,'Andá a una ventana o salí un minuto. Mirá la luz del cielo y respirá aire de afuera.'),
 E('dep','Un mensaje a alguien','fum',45,'Mandale un mensaje corto a alguien: «pensé en vos» o «¿hablamos un rato?». No hace falta explicar nada.'),
@@ -353,7 +497,9 @@ E('dep','Mano en el pecho','fum',45,'Poné una mano en el pecho y decí: esto es
 E('dep','Tres cosas chiquitas','fum',45,'Nombrá en voz alta tres cosas chiquitas que están bien hoy: un café, una canción, tu cama. Sin exagerar.'),
 E('dep','Cinco minutos nomás','fu',40,'Elegí algo que venís evitando y prometete solo cinco minutos. Después podés parar. Empezá ahora.'),
 E('dep','Acción opuesta','fu',40,'Si el cuerpo pide encerrarse, hacé lo contrario en chiquito: abrí la cortina, poné música, saludá a alguien.'),
-E('dep','Ponele nombre','fum',35,'Poné nombre a lo que sentís con una sola palabra y decila en voz alta. Nombrar baja la intensidad.')
+E('dep','Ponele nombre','fum',35,'Poné nombre a lo que sentís con una sola palabra y decila en voz alta. Nombrar baja la intensidad.'),
+E('dep','Romper la evitación','fu',40,'La evitación mantiene el pozo: elegí la tarea más chica que venías pateando (responder un mensaje, lavar una taza) y hacela en 30 segundos.'),
+E('dep','Contacto con un reforzador','fum',40,'Buscá ahora mismo un estímulo agradable real y sano: una canción que te guste, un buen aroma, agua fresca o luz del sol.')
 ];
 
 /* ---- voz ---- */
@@ -368,7 +514,7 @@ return 6};
 const cv=()=>{
   try{
     const all=speechSynthesis.getVoices()||[];
-    return all.find(v=>v.name===S.vname) || all.find(v=>/^es/i.test(v.lang)) || all[0] || null;
+    return all.find(v=>v.name===S.vname) || all.slice().sort((a,b)=>sc(a)-sc(b))[0] || all[0] || null;
   }catch(e){return null}
 };
 function loadV(force){
@@ -398,7 +544,14 @@ function loadV(force){
   }
 }
 if('speechSynthesis'in window){speechSynthesis.onvoiceschanged=()=>loadV(false);loadV(false)}
-function speak(t,int=true){return new Promise(r=>{if(!S.voice||!('speechSynthesis'in window))return r();try{if(int)speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t),v=cv();if(v){u.voice=v;u.lang=v.lang}else u.lang='es-US';u.rate=S.rate;u.pitch=.97;let d=0;const f=()=>{d||(d=1,r())};u.onend=f;u.onerror=f;setTimeout(f,2500+t.length*95);speechSynthesis.speak(u)}catch(e){r()}})}
+let vt=0,vu=null;
+if('speechSynthesis'in window){const c=speechSynthesis.cancel.bind(speechSynthesis);speechSynthesis.cancel=()=>{vt++;c()}}
+function partes(t){const out=[];for(const f of t.match(/[^.!?;:]+[.!?;:…]*/g)||[t]){let a='';for(const w of f.trim().split(/\s+/)){if(a&&(a+' '+w).length>140){out.push(a);a=w}else a=a?a+' '+w:w}if(a)out.push(a)}return out}
+function decir(t,n){return new Promise(r=>{const u=new SpeechSynthesisUtterance(t),v=cv();if(v){u.voice=v;u.lang=v.lang}else u.lang='es-US';u.rate=S.rate;u.pitch=.97;vu=u;
+let d=0,tm;const f=()=>{if(!d){d=1;clearTimeout(tm);r()}};u.onend=f;u.onerror=f;
+const guardia=ms=>tm=setTimeout(()=>{n===vt&&speechSynthesis.speaking&&ms<30000?guardia(ms*2):f()},ms);
+guardia(3000+t.length*130/S.rate);speechSynthesis.speak(u)})}
+async function speak(t,int=true){if(!S.voice||!('speechSynthesis'in window))return;try{if(int)speechSynthesis.cancel();const n=vt;for(const p of partes(t)){if(n!==vt||!S.voice)return;await decir(p,n)}}catch(e){}}
 const ann=t=>{if(!S.voice)$('#lv').textContent=t};
 function platformNote(){
   const ua=navigator.userAgent||'';
@@ -487,16 +640,18 @@ function renderCatalog(){
       ac();
       autoL=-1;
       endV();
+      sinceA=ex.c=='abs'?0:sinceA+1;
       run(ex);
     };
     list.appendChild(btn);
   });
 }
 const openCat=()=>{renderCatalog();if(!dc.open)dc.showModal()};
-$('#bCat').onclick=openCat;$('#bCat2').onclick=openCat;$('#bCat3').onclick=openCat;
+$('#bCat').onclick=openCat;
 
-/* ---- escena 3D (ESFERA CÓSMICA AGRANDADA) ---- */
-let gl=false,R,sc3,cam,pp,pg,core,wire,inner,glow,halo,NP=2000;
+/* ---- escena 3D (ESFERA CÓSMICA CON CABEZA ADENTRO) ---- */
+let gl=false,R,sc3,cam,pp,pg,core,wire,inner,glow,halo,head,headMat,realHead=null,NP=2000;
+const MODEL_URL='https://cdn.jsdelivr.net/gh/mrdoob/three.js@r160/examples/models/gltf/LeePerrySmith/LeePerrySmith.glb';
 try{
 R=new THREE.WebGLRenderer({canvas:$('#c'),antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,2));R.setClearColor(0x050508,1);
 sc3=new THREE.Scene();sc3.fog=new THREE.FogExp2(0x050508,.018);cam=new THREE.PerspectiveCamera(60,1,.1,200);
@@ -506,13 +661,53 @@ pg=new THREE.BufferGeometry();pg.setAttribute('position',new THREE.BufferAttribu
 const pts=new THREE.Points(pg,new THREE.PointsMaterial({size:.15,vertexColors:true,transparent:true,opacity:.88,depthWrite:false,blending:THREE.AdditiveBlending}));pts.frustumCulled=false;sc3.add(pts);
 
 core=new THREE.Group();
-/* Esfera cósmica agrandada (~36% más grande + anillo orbital cósmico) */
-wire=new THREE.Mesh(new THREE.IcosahedronGeometry(1.72,2),new THREE.MeshBasicMaterial({color:0x00f0ff,wireframe:true,transparent:true,opacity:.88}));
+wire=new THREE.Mesh(new THREE.IcosahedronGeometry(1.72,2),new THREE.MeshBasicMaterial({color:0x00f0ff,wireframe:true,transparent:true,opacity:.45}));
 inner=new THREE.Mesh(new THREE.IcosahedronGeometry(.88,1),new THREE.MeshBasicMaterial({color:0x39ff14,wireframe:true,transparent:true,opacity:.85}));
 glow=new THREE.Mesh(new THREE.SphereGeometry(.78,20,20),new THREE.MeshBasicMaterial({color:0x00f0ff,transparent:true,opacity:.18,depthWrite:false}));
 halo=new THREE.Mesh(new THREE.TorusGeometry(2.15,.025,12,72),new THREE.MeshBasicMaterial({color:0xffaa00,transparent:true,opacity:.45}));
 halo.rotation.x=1.1;
-core.add(wire,inner,glow,halo);sc3.add(core);
+head=new THREE.Group();
+core.add(wire,inner,glow,halo,head);sc3.add(core);
+
+headMat=new THREE.ShaderMaterial({
+  uniforms:{uTime:{value:0},uPulse:{value:0},uColor:{value:new THREE.Color(0xffb627)},uCut:{value:-99}},
+  side:THREE.DoubleSide,extensions:{derivatives:true},
+  vertexShader:`varying vec3 vP;varying vec3 vN;varying vec3 vV;
+    void main(){vP=position;vN=normalize(normalMatrix*normal);vec4 mv=modelViewMatrix*vec4(position,1.0);vV=normalize(-mv.xyz);gl_Position=projectionMatrix*mv;}`,
+  fragmentShader:`uniform float uTime;uniform float uPulse;uniform vec3 uColor;uniform float uCut;
+    varying vec3 vP;varying vec3 vN;varying vec3 vV;
+    float line(float v){float w=fwidth(v);float f=abs(fract(v-0.5)-0.5);return 1.0-smoothstep(w*0.6,w*1.6,f);}
+    void main(){
+      if(vP.y<uCut)discard;
+      vec3 n=normalize(vN);
+      float g=max(line(atan(vP.x,vP.z)*30.0/3.14159),line(vP.y*15.0));
+      float fr=pow(1.0-max(dot(n,normalize(vV)),0.0),3.5);
+      float scan=exp(-pow((fract(vP.y*0.22-uTime*0.12)-0.5)*30.0,2.0))*0.12;
+      float fill=0.04*max(dot(n,normalize(vec3(0.0,0.3,1.0))),0.0);
+      vec3 col=vec3(0.03,0.015,0.0)+uColor*(g*(0.9+0.25*uPulse)+fr*0.3+scan*(1.0-g)+fill);
+      gl_FragColor=vec4(col,1.0);
+    }`
+});
+if(THREE.GLTFLoader)new THREE.GLTFLoader().load(MODEL_URL,gltf=>{
+  let src=null;gltf.scene.updateMatrixWorld(true);
+  gltf.scene.traverse(o=>{if(!src&&o.isMesh)src=o});
+  if(!src)return;
+  const geo=src.geometry.clone();geo.applyMatrix4(src.matrixWorld);
+  if(!geo.attributes.normal)geo.computeVertexNormals();
+  geo.computeBoundingBox();
+  const c=new THREE.Vector3(),sz=new THREE.Vector3();geo.boundingBox.getCenter(c);geo.boundingBox.getSize(sz);
+  const s0=2.7/sz.y;geo.translate(-c.x,-c.y,-c.z);geo.scale(s0,s0,s0);
+  const P=geo.attributes.position,bins=new Map();
+  for(let i=0;i<P.count;i++){if(Math.abs(P.getX(i))>.05)continue;const b=Math.round(P.getY(i)/.02),z=P.getZ(i);if(!bins.has(b)||z>bins.get(b))bins.set(b,z)}
+  const keys=[...bins.keys()].sort((a,b)=>a-b);let noseZ=-9,noseB=0;
+  for(const b of keys)if(bins.get(b)>noseZ){noseZ=bins.get(b);noseB=b}
+  let cut=-1.35;for(const b of keys){if(b>=noseB)break;if(bins.get(b)>noseZ-.4){cut=b*.02-.04;break}}
+  const top=1.35,k2=2.3/(top-cut);
+  geo.translate(0,-(top+cut)/2,0);geo.scale(k2,k2,k2);
+  headMat.uniforms.uCut.value=-1.15;
+  realHead=new THREE.Mesh(geo,headMat);head.add(realHead);
+  inner.visible=false;glow.visible=false;
+},undefined,()=>{});
 
 const rs=()=>{const W=innerWidth,H=innerHeight;R.setSize(W,H,false);cam.aspect=W/H;cam.position.z=Math.max(9,7.6/(W/H));cam.updateProjectionMatrix()};addEventListener('resize',rs);rs();gl=true
 }catch(e){fatal('No se pudo iniciar WebGL.')}
@@ -525,14 +720,14 @@ const CFG={start:[0,1.15,2.5],intro:[0,1.3,5],se:[0,.85,3],ch:[0,1.2,7],rv:[0,1.
 const ph=p=>{phase=p;document.body.dataset.p=p;const c=CFG[p];cyT=c[0];cscT=c[1];spT=c[2]};
 const show=id=>document.querySelectorAll('.sec').forEach(s=>s.classList.toggle('on',s.id==id));
 const paused=()=>dv.open||dh.open||dc.open||document.hidden;
-function showP(t,ms){const w=$('#pw');w.innerHTML='';const d=document.createElement('div');d.className='ph';d.textContent=t;d.style.setProperty('--d',ms/1e3+'s');w.appendChild(d);ann(t)}
+function showP(t,ms){const w=$('#pw');w.innerHTML='';const d=document.createElement('div');d.className='ph'+(t.length>95?' xl':t.length>45?' long':'');d.textContent=t;d.style.setProperty('--d',ms/1e3+'s');w.appendChild(d);ann(t)}
 
 /* ---- intro con separadores budistas y estoicos ---- */
 let skipRes;const skipP=new Promise(r=>skipRes=r);
 $('#skip').onclick=()=>{skipI=true;try{speechSynthesis.cancel()}catch(e){}skipRes()};
 const say=async(t,ms)=>{showP(t,ms);await Promise.race([Promise.all([sleep(ms),speak(t)]),skipP])};
 async function begin(q){ac();if(q){S.sound=false;S.voice=false;uiSnd()}show('none');ph('intro');
-const a=rnd(WISDOM);let b=rnd(WISDOM);while(b===a)b=rnd(WISDOM);
+const a=nextWisdom(),b=nextWisdom();
 for(const t of['Frená la cabeza.','Ahora manda el cuerpo.',a.q,b.q,'Vamos a cambiar tu química en 60 segundos.']){if(skipI)break;await say(t,2100+t.length*48)}
 $('#pw').innerHTML='';goSel()}
 $('#bE').onclick=()=>begin(false);$('#bQ').onclick=()=>begin(true);
@@ -541,7 +736,7 @@ $('#bE').onclick=()=>begin(false);$('#bQ').onclick=()=>begin(true);
 function goSel(){autoL=-1;ph('se');show('se');speak('¿Cómo está tu cuerpo ahora? Elegí una opción.');ann('¿Cómo está tu cuerpo ahora?');const f=$('#se .mob');f&&f.focus({preventScroll:true})}
 document.querySelectorAll('#se .mob').forEach(b=>b.onclick=()=>{S.mob=b.dataset.m;save();ac();nextEx()});
 
-/* ---- MINI-JUEGOS (Puntos verdes / Disolver pensamientos / Pulso Zen) ---- */
+/* ---- MINI-JUEGOS ---- */
 const BAD_THOUGHTS=['No voy a poder','Todo sale mal','Es mi culpa','No tengo salida','Siempre igual','No alcanza','¿Y si fracaso?','Estoy solo/a','No sirvo','Qué desastre'];
 function updateGameHud(label){if(cur&&cur.type)$('#ct').textContent=label+': '+gameScore}
 
@@ -608,8 +803,8 @@ function startMiniGame(ex){
     let t0=performance.now(),curSize=40;
     const loop=now=>{
       if(phase!='ch'||cur!==ex)return;
-      const cycle=((now-t0)%2400)/2400; // 0..1 cada 2.4s
-      curSize=36+Math.sin(cycle*Math.PI)*134; // llega a 170px pasando por 140px
+      const cycle=((now-t0)%2400)/2400;
+      curSize=36+Math.sin(cycle*Math.PI)*134;
       orb.style.width=curSize+'px';orb.style.height=curSize+'px';
       zenAnim=requestAnimationFrame(loop);
     };
@@ -639,7 +834,7 @@ function stopMiniGame(){
 /* ---- retos ---- */
 const tm=$('#tm'),cu=$('#cu');
 function run(ex){
-  cur=ex;el=0;dur=ex.d;lastS=-1;coach=0;lastEx={id:ex.id,c:ex.c};ph('ch');show('ch');
+  cur=ex;vistos.add(ex.id);el=0;dur=ex.d;lastS=-1;coach=0;lastEx={id:ex.id,c:ex.c};ph('ch');show('ch');
   const isGame=!!ex.type;
   $('#ch').classList.toggle('react',isGame);
   $('#ct').textContent=CATS[ex.c].toUpperCase();
@@ -683,30 +878,98 @@ function fin(ok){
     else if(gameType==='zen'&&gameScore>0)m='¡'+gameScore+' sincronías Zen logradas!';
     else m=S.total==1?'DESBLOQUEASTE SHAKA-MIND':'Listo. Eso fue tuyo.';
   }else m='Está bien parar. Cuando quieras, seguimos.';
-  hub(ok,m);
-  speak(ok&&S.total==1?'Desbloqueaste Shaka-Mind. Cuando quieras, pedí otro reto.':m);
+  const w=hub(ok,m);
+  pausa((ok&&S.total==1?'Desbloqueaste Shaka-Mind.':m),w);
+}
+const SEG_PENSAR=6;let nPausa=0;
+async function pausa(m,w){
+  const n=++nPausa,sigue=()=>n===nPausa&&phase=='hb'&&autoL===-2;
+  if(m){
+    await speak(m);
+    if(n!==nPausa||phase!='hb')return;
+    await sleep(700);
+    if(n!==nPausa||phase!='hb')return;
+  }
+  await speak(w.q.replace(/[«»]/g,''));
+  if(sigue()){autoL=SEG_PENSAR;$('#bF').textContent='⏸ FRENAR ('+SEG_PENSAR+')'}
 }
 function hub(ok,m){
   ph('hb');show('hb');
   $('#hm').textContent=m;
-  const w=rnd(WISDOM);
+  const w=nextWisdom();
   $('#hqTag').textContent='SEPARADOR · '+w.t.toUpperCase();
   $('#hq').textContent=w.q;
   ann(m+' '+w.q);
   $('#hst').textContent='Racha: '+S.streak+(S.streak==1?' día':' días')+' · Retos completados: '+S.total;
-  $('#bM').textContent='Modo: '+MN[S.mob]+' · cambiar';$('#enb').hidden=!ok;document.querySelectorAll('#en .btn').forEach(b=>b.classList.remove('sel'));autoL=ok&&S.auto?5:-1;$('#bF').hidden=autoL<0;$('#bF').textContent='⏸ FRENAR (5)';$('#bB').focus({preventScroll:true})
+  $('#bM').textContent='Modo: '+MN[S.mob]+' · cambiar';$('#enb').hidden=!ok;document.querySelectorAll('#en .btn').forEach(b=>b.classList.remove('sel'));
+  autoL=ok&&S.auto?-2:-1;
+  $('#bF').hidden=autoL==-1;$('#bF').textContent='⏸ FRENAR';$('#bB').focus({preventScroll:true});
+  return w
 }
-const en=$('#en');for(let n=1;n<=5;n++){const b=document.createElement('button');b.className='btn a';b.textContent=n;b.setAttribute('aria-label','Energía '+n+' de 5');b.onclick=()=>{S.energy.push({d:ds(new Date()),v:n});S.energy=S.energy.slice(-60);save();en.querySelectorAll('.btn').forEach(x=>x.classList.remove('sel'));b.classList.add('sel')};en.appendChild(b)}
+
+/* ---- Botones de energía mejorados (1 a 5 con etiqueta) ---- */
+const en=$('#en');
+const EN_LABELS=['Agotado','Bajo','Normal','Activo','A tope'];
+for(let n=1;n<=5;n++){
+  const b=document.createElement('button');
+  b.type='button';
+  b.className='btn';
+  b.dataset.v=n;
+  b.innerHTML=`<b>${n}</b><span>${EN_LABELS[n-1]}</span>`;
+  b.setAttribute('aria-label','Energía '+n+' de 5: '+EN_LABELS[n-1]);
+  b.onclick=()=>{
+    S.energy.push({d:ds(new Date()),v:n});
+    S.energy=S.energy.slice(-60);
+    save();
+    en.querySelectorAll('.btn').forEach(x=>x.classList.remove('sel'));
+    b.classList.add('sel');
+    tone(320+n*95,.09,.12);
+  };
+  en.appendChild(b);
+}
 $('#bM').onclick=goSel;
-async function nextEx(){if(busy)return;busy=true;try{
-let pool=EX.filter(e=>e.m.includes(S.mob)),wantA=sinceA>=4,sub=pool.filter(e=>(e.c=='abs')==wantA),p2=sub.filter(e=>e.id!=lastEx.id&&e.c!=lastEx.c);if(!p2.length)p2=sub.filter(e=>e.id!=lastEx.id);if(!p2.length)p2=sub.length?sub:pool;const ex=rnd(p2);sinceA=ex.c=='abs'?0:sinceA+1;
-show('none');ph('rv');const w=$('#pw');w.innerHTML='';const d=document.createElement('div');d.className='slot';w.appendChild(d);
-if(!RM)for(let i=0;i<3;i++){d.textContent=rnd(sub.length?sub:pool).t;await sleep(260)}
-d.innerHTML='';const sm=document.createElement('small');sm.textContent=CATS[ex.c].toUpperCase();d.appendChild(sm);d.appendChild(document.createTextNode(ex.t));tone(740,.15,.2);
-await sleep(RM?500:900);w.innerHTML='';run(ex)}finally{busy=false}}
+
+/* ---- Sin repetir ejercicios + Frecuencia de 1 absurdo cada 7 serios ---- */
+const vistos=new Set();
+function sinRepetir(soloAbs=null){
+  const todos=EX.filter(e=>e.m.includes(S.mob) && (soloAbs===null || (e.c==='abs')===soloAbs));
+  let quedan=todos.filter(e=>!vistos.has(e.id));
+  if(!quedan.length){
+    todos.forEach(e=>vistos.delete(e.id));
+    quedan=todos.filter(e=>e.id!==lastEx.id);
+  }
+  return quedan.length?quedan:todos;
+}
+async function nextEx(){
+  if(busy)return;
+  busy=true;
+  try{
+    const wantA=sinceA>=7; // Cada 7 ejercicios serios viene 1 absurdo
+    let sub=sinRepetir(wantA);
+    if(!sub.length)sub=sinRepetir(null);
+    let p2=sub.filter(e=>e.id!==lastEx.id && e.c!==lastEx.c);
+    if(!p2.length)p2=sub.filter(e=>e.id!==lastEx.id);
+    if(!p2.length)p2=sub;
+    const ex=rnd(p2);
+    sinceA=ex.c==='abs'?0:sinceA+1;
+
+    show('none');ph('rv');
+    const w=$('#pw');w.innerHTML='';
+    const d=document.createElement('div');d.className='slot';w.appendChild(d);
+    if(!RM)for(let i=0;i<3;i++){d.textContent=rnd(sub).t;await sleep(260)}
+    d.innerHTML='';
+    const sm=document.createElement('small');sm.textContent=CATS[ex.c].toUpperCase();
+    d.appendChild(sm);d.appendChild(document.createTextNode(ex.t));
+    tone(740,.15,.2);
+    await sleep(RM?500:900);
+    w.innerHTML='';
+    run(ex);
+  }finally{busy=false}
+}
+
 $('#bB').onclick=nextEx;$('#bF').onclick=()=>{autoL=-1;$('#bF').hidden=true};
 const stopEx=()=>{if(phase!='ch')return;endV();speak('Está bien parar. Cuando quieras, seguimos.');S.total>0?hub(false,'Está bien parar. Cuando quieras, seguimos.'):goSel()};
-$('#bP').onclick=stopEx;$('#bD').onclick=()=>{if(phase=='ch')fin(true)};$('#bO').onclick=()=>{if(phase=='ch'){endV();nextEx()}};
+$('#bP').onclick=stopEx;$('#bD').onclick=()=>{if(phase=='ch')fin(true)};$('#bO').onclick=()=>{if(phase=='ch'){endV();const w=hub(true,'Cambiamos de reto.');$('#enb').hidden=true;pausa('',w)}};
 addEventListener('keydown',e=>{if(dv.open||dh.open||dc.open)return;if(e.key=='Escape')stopEx();if(phase=='se'&&'123'.includes(e.key)){S.mob='fum'[+e.key-1];save();nextEx()}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)try{speechSynthesis.cancel()}catch(e){}});
 
@@ -721,6 +984,56 @@ const k=1-Math.exp(-dt*3);cy+=(cyT-cy)*k;core.position.y=cy;
 const sT=cscT*(bre?.75+.85*bk:1+pulse*.09);csc+=(sT-csc)*(1-Math.exp(-dt*(bre?4:10)));core.scale.setScalar(csc);
 core.rotation.y+=(px.x*.6-core.rotation.y)*k*.6;core.rotation.x+=(-px.y*.45-core.rotation.x)*k*.6;
 wire.rotation.y+=dt*.28;inner.rotation.y-=dt*.48;inner.rotation.z+=dt*.3;halo.rotation.z+=dt*.22;glow.material.opacity=.16+.22*pulse+(bre?.12*bk:0);
+if(realHead){head.rotation.y=Math.sin(ts*.00035)*.35*(RM?.35:1);headMat.uniforms.uPulse.value=pulse;headMat.uniforms.uTime.value=ts/1e3}
 R.render(sc3,cam)}
 ph('start');$('#bE').focus({preventScroll:true});requestAnimationFrame(fr);
+
+/* ---- VOLVER A DISFRUTAR ---- */
+(()=>{
+const K='shakamind.vol',box=document.querySelector('#gb'),dg=document.querySelector('#dg');
+let V={log:[],plan:null};try{Object.assign(V,JSON.parse(localStorage.getItem(K)||'{}'))}catch(e){}
+const sv=()=>{try{localStorage.setItem(K,JSON.stringify(V))}catch(e){}};
+const AREAS={'🤝 Gente':['Mandar un audio a alguien querido','Tomar unos mates con alguien','Saludar y charlar un minuto con un vecino'],
+'🚶 Cuerpo':['Caminar hasta la esquina','Bailar un tema','Estirarme junto a la ventana'],
+'🎵 Placer':['Escuchar un disco que me gustaba','Ver algo que me haga reír','Preparar algo rico'],
+'✅ Logro':['Lavar tres cosas','Tender la cama','Contestar un mensaje pendiente'],
+'🌳 Afuera':['Sentarme en una plaza','Mirar el cielo cinco minutos','Regar o tocar una planta']};
+const el=(tag,txt,cls)=>{const e=document.createElement(tag);if(txt)e.textContent=txt;if(cls)e.className=cls;box.appendChild(e);return e};
+const btn=(t,f,c='btn a s')=>{const b=el('button',t,c);b.type='button';b.style.cssText='width:100%;margin:4px 0';b.onclick=f;return b};
+function scale(q,f){box.innerHTML='';el('p',q+' (0 = muy mal, 10 = muy bien)');const r=el('input');r.type='range';r.min=0;r.max=10;r.value=5;r.style.width='100%';r.setAttribute('aria-label',q);const o=el('p','5');r.oninput=()=>o.textContent=r.value;btn('Seguir',()=>f(+r.value),'btn g')}
+function home(){box.innerHTML='';
+ if(V.plan){el('p','Tu plan: '+V.plan.a);btn('Lo hice (o lo intenté)',()=>scale('¿Cómo estás ahora?',done),'btn g');btn('Cambiar por otro',()=>{V.plan=null;sv();home()})}
+ else{el('p','Elegí una sola cosa. Chiquita está bien.');btn('Empezar',()=>scale('¿Cómo estás ahora?',areas),'btn g')}
+ if(V.log.length){el('p','🌱 '+V.log.length+(V.log.length==1?' momento recuperado':' momentos recuperados'));V.log.slice(-5).reverse().forEach(x=>el('p',x.d+' · '+x.a+' ('+x.b+' → '+x.f+')','mu'))}}
+function areas(n){box.innerHTML='';
+ if(n<=2){el('p','Suena a un momento muy pesado. No hace falta que puedas solo/a.');btn('Hablar con alguien ahora',()=>{dg.close();document.querySelector('#bH').click()},'btn')}
+ el('p','¿Qué querés recuperar hoy?');Object.keys(AREAS).forEach(k=>btn(k,()=>acts(k,n)))}
+function acts(k,n){box.innerHTML='';el('p','¿Cuál te sale más fácil?');
+ const pick=a=>{V.plan={a,b:n};sv();box.innerHTML='';el('p','Plan: '+a+'. ¿Cuándo? Ahora, o atado a algo: «después de comer». Cuando lo hagas, volvé y marcalo.');btn('Pedir que alguien me acompañe',()=>{const t='¿Me acompañás? Quiero '+a.toLowerCase()+' y en compañía me sale más fácil.';if(navigator.share)navigator.share({text:t}).catch(()=>{});else open('https://wa.me/?text='+encodeURIComponent(t),'_blank','noopener')})};
+ AREAS[k].forEach(a=>btn(a,()=>pick(a)));const i=el('input');i.placeholder='O escribí la tuya';i.style.cssText='width:100%;padding:12px;margin:6px 0;font-size:16px';btn('Usar la mía',()=>{if(i.value.trim())pick(i.value.trim())})}
+function done(f){const {a,b}=V.plan;V.log.push({a,b,f,d:new Date().toLocaleDateString('es-AR')});V.log=V.log.slice(-60);V.plan=null;sv();box.innerHTML='';
+ el('p',f>b?'Subiste de '+b+' a '+f+'. Acordate de qué te ayudó.':'No siempre se siente enseguida. Igual lo hiciste, y eso cuenta.');
+ el('p','Si hace dos semanas o más que casi nada te da gusto, contáselo a un psicólogo o médico.','mu');btn('Ver mis momentos',home)}
+document.querySelectorAll('.bVol').forEach(x=>x.onclick=()=>{home();dg.showModal()});
+})();
+
+/* ---- RULETA Y SALVAVIDAS ---- */
+(()=>{
+const d=document.querySelector('#dj'),b=document.querySelector('#jb'),h=document.querySelector('#djt');
+let pts=0;try{pts=+localStorage.getItem('shakamind.pts')||0}catch(e){}
+const R=[['💃','Bailá 20 segundos como si nadie mirara.'],['🐶','Imitá el estirón de un perro o un gato.'],['📸','Sacale una foto a algo lindo que tengas cerca.'],['🎤','Cantá un estribillo, desafinando a propósito.'],['💬','Mandale un «me acordé de vos» a alguien.'],['🕵️','Encontrá algo azul, algo suave y algo viejo.'],['🦸','Poné pose de superhéroe y respirá tres veces.'],['🚰','Servite un vaso de agua con estilo de mozo elegante.'],['✏️','Dibujá tu ánimo como si fuera un bicho. Ponele nombre.'],['🪟','Abrí la ventana y saludá al cielo.']];
+const add=(tag,t,c)=>{const e=document.createElement(tag);e.textContent=t;if(c)e.className=c;b.appendChild(e);return e};
+const btn=(t,f,c='btn a s')=>{const e=add('button',t,c);e.type='button';e.style.cssText='width:100%;margin:4px 0';e.onclick=f;return e};
+const nivel=()=>['Semilla 🌱','Brote 🌿','Árbol 🌳','Bosque 🌲'][Math.min(3,pts/10|0)];
+function ruleta(){h.textContent='Ruleta';b.innerHTML='';add('p',nivel()+' · '+pts+' puntos');const i=add('p','🎲');i.style.fontSize='64px';const t=add('p','Girá y probá lo que salga.');
+ const g=btn('GIRAR',()=>{g.disabled=true;let n=0;const x=setInterval(()=>{const r=R[Math.random()*R.length|0];i.textContent=r[0];if(++n>12){clearInterval(x);t.textContent=r[1];g.disabled=false;ok.hidden=false}},90)},'btn g');
+ const ok=btn('¡Hecho! +1',()=>{pts++;try{localStorage.setItem('shakamind.pts',pts)}catch(e){}ruleta()});ok.hidden=true}
+function salva(){h.textContent='🛟 Salvavidas';b.innerHTML='';add('p','Estás acá. Vamos de a un momento. Si corrés peligro ahora, llamá ya y no te quedes en soledad.');
+ [['📞 Emergencias 107','107'],['📞 Línea 135 (CABA y GBA)','135'],['📞 (011) 5275-1135','01152751135']].forEach(([t,n])=>{const a=add('a',t,'btn g s');a.href='tel:'+n;a.style.cssText='display:block;margin:6px 0;text-decoration:none'});
+ btn('💬 Pedir que alguien venga',()=>{open('https://wa.me/?text='+encodeURIComponent('No estoy bien. ¿Podés venir o llamarme ahora?'),'_blank','noopener')});
+ add('p','Mientras tanto: apoyá los pies, soltá el aire lento y nombrá cinco cosas que ves.')}
+const abrir=f=>()=>{f();d.showModal()};
+document.querySelectorAll('.bJue').forEach(x=>x.onclick=abrir(ruleta));
+document.querySelectorAll('.bSal').forEach(x=>x.onclick=abrir(salva));
+})();
 </script></body></html>
